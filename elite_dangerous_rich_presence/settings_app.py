@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QListWidget,
     QMainWindow,
+    QScrollArea,
     QStackedWidget,
     QVBoxLayout,
     QWidget,
@@ -82,7 +83,6 @@ class SettingsApp(QMainWindow):
             "General",
             "Rich Presence",
             "Elite Dangerous",
-            "Profiles",
             "About",
         ])
 
@@ -103,18 +103,7 @@ class SettingsApp(QMainWindow):
         self.pages.addWidget(GeneralOptions())
         self.pages.addWidget(RichPresenceOptions())
         self.pages.addWidget(EliteDangerousOptions())
-
-        self.add_page(
-            "Profiles",
-            "Manage, import and export configuration profiles.",
-        )
-
-        self.add_page(
-            "About",
-            "Elite Dangerous Rich Presence for Linux.\n\n"
-            "Original project by VeeLume.\n"
-            "Licensed under the MIT License.",
-        )
+        self.pages.addWidget(self.build_about_page())
 
         self.navigation.currentRowChanged.connect(
             self.pages.setCurrentIndex
@@ -127,26 +116,92 @@ class SettingsApp(QMainWindow):
 
         self.statusBar().showMessage("Ready")
 
-    def add_page(self, title: str, description: str):
+    def build_about_page(self):
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+
         page = QWidget()
         layout = QVBoxLayout(page)
         layout.setContentsMargins(16, 8, 16, 16)
+        layout.setSpacing(12)
 
-        heading = QLabel(title)
+        heading = QLabel("About")
         font = heading.font()
         font.setPointSize(20)
         font.setBold(True)
         heading.setFont(font)
 
-        text = QLabel(description)
-        text.setWordWrap(True)
-        text.setAlignment(Qt.AlignmentFlag.AlignTop)
+        description = QLabel(
+            "Elite Dangerous Rich Presence for Linux.\n\n"
+            "A standalone application that displays your in-game "
+            "activity through Discord Rich Presence."
+        )
+        description.setWordWrap(True)
+
+        credits = QLabel(
+            "<b>Development</b><br><br>"
+            "Original project: "
+            '<a href="https://github.com/VeeLume">'
+            "VeeLume</a><br>"
+            "Linux port: "
+            '<a href="https://github.com/Rejdesu">'
+            "Rejdesu</a><br><br>"
+            "Version: " + str(__version__)
+        )
+        credits.setWordWrap(True)
+        credits.setOpenExternalLinks(True)
+
+        links = QLabel(
+            "<b>Project links</b><br><br>"
+            '<a href="https://github.com/Rejdesu/'
+            'Elite-Dangerous-Rich-Presence">'
+            "Linux fork</a><br>"
+            '<a href="https://github.com/VeeLume/'
+            'Elite-Dangerous-Rich-Presence">'
+            "Original repository</a>"
+        )
+        links.setWordWrap(True)
+        links.setOpenExternalLinks(True)
+
+        license_text = QLabel(
+            "<b>Software license</b><br><br>"
+            "MIT License<br>"
+            "Copyright (c) 2019 VeeLume<br><br>"
+            "The software is licensed under the MIT License. "
+            "Third-party artwork remains subject to its "
+            "respective rights and usage terms."
+        )
+        license_text.setWordWrap(True)
+
+        attribution = QLabel(
+            "<b>Artwork attribution</b><br><br>"
+            "Elite Dangerous Rich Presence was created using "
+            "assets and imagery from Elite Dangerous, with the "
+            "permission of Frontier Developments plc, for "
+            "non-commercial purposes. It is not endorsed by nor "
+            "reflects the views or opinions of Frontier "
+            "Developments and no employee of Frontier "
+            "Developments was involved in the making of it."
+            "<br><br>"
+            '<a href="https://forums.frontier.co.uk/threads/'
+            'elite-dangerous-media-usage-rules.510879/">'
+            "Elite Dangerous Media Usage Rules</a>"
+        )
+        attribution.setWordWrap(True)
+        attribution.setOpenExternalLinks(True)
 
         layout.addWidget(heading)
-        layout.addWidget(text)
+        layout.addWidget(description)
+        layout.addWidget(credits)
+        layout.addWidget(links)
+        layout.addWidget(license_text)
+        layout.addWidget(attribution)
         layout.addStretch()
 
-        self.pages.addWidget(page)
+        scroll.setWidget(page)
+
+        return scroll
 
     def initialize_tray(self):
         self.tray = TaskbarApp(self)

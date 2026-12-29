@@ -15,6 +15,8 @@ from PySide6.QtWidgets import (
 )
 
 from elite_dangerous_rich_presence import __version__
+from elite_dangerous_rich_presence.settings_config import settings
+from elite_dangerous_rich_presence.taskbar_app import TaskbarApp
 from elite_dangerous_rich_presence.user_controls.general import GeneralOptions
 from elite_dangerous_rich_presence.user_controls.rich_presence import (
     RichPresenceOptions,
@@ -27,6 +29,9 @@ from elite_dangerous_rich_presence.user_controls.elite_dangerous import (
 class SettingsApp(QMainWindow):
     def __init__(self):
         super().__init__()
+
+        self.tray = None
+        self.tray_available = False
 
         self.setWindowTitle("Elite Dangerous Rich Presence")
         self.resize(900, 600)
@@ -141,12 +146,40 @@ class SettingsApp(QMainWindow):
 
         self.pages.addWidget(page)
 
+    def initialize_tray(self):
+        self.tray = TaskbarApp(self)
+        self.tray_available = self.tray.start()
+
+        QApplication.instance().setQuitOnLastWindowClosed(
+            not self.tray_available
+        )
+
+    def start(self):
+        self.initialize_tray()
+
+        if settings.general.auto_tray and self.tray_available:
+            self.hide()
+        else:
+            self.show()
+
+    def closeEvent(self, event):
+        if (
+            self.tray_available
+            and self.tray.isVisible()
+            and self.tray.isSystemTrayAvailable()
+        ):
+            event.ignore()
+            self.hide()
+        else:
+            QApplication.instance().quit()
+            event.accept()
+
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     app.setApplicationName("Elite Dangerous Rich Presence")
 
     window = SettingsApp()
-    window.show()
+    window.start()
 
     sys.exit(app.exec())

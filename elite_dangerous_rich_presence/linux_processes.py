@@ -13,10 +13,7 @@ def find_process(names: set[str]) -> psutil.Process | None:
         try:
             name = process.info["name"] or ""
 
-            if (
-                name.lower() in names
-                and process.info["status"] != psutil.STATUS_ZOMBIE
-            ):
+            if name.lower() in names and process.info["status"] != psutil.STATUS_ZOMBIE:
                 return process
 
         except (psutil.NoSuchProcess, psutil.AccessDenied):
@@ -42,9 +39,7 @@ def get_creation_time() -> datetime:
 
     if process is not None:
         try:
-            return datetime.fromtimestamp(
-                process.create_time(), tz=timezone.utc
-            )
+            return datetime.fromtimestamp(process.create_time(), tz=timezone.utc)
         except (psutil.NoSuchProcess, psutil.AccessDenied):
             pass
 

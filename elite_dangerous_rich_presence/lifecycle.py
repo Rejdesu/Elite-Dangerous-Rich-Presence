@@ -31,9 +31,7 @@ async def watch_lifecycle(on_close: Callable[[], None]):
                 inactive_since = time.monotonic()
 
             elif time.monotonic() - inactive_since >= CLOSE_GRACE_PERIOD:
-                logger.info(
-                    "Elite Dangerous closed. Automatically stopping EDRP."
-                )
+                logger.info("Elite Dangerous closed. Automatically stopping EDRP.")
 
                 on_close()
                 return

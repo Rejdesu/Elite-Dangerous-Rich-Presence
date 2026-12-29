@@ -134,12 +134,8 @@ class RichPrensenceSettings(BaseModel):
     ship_icon: bool = True
     ship_text: bool = True
 
-    button_1: ButtonSettings = Field(
-        default_factory=ButtonSettings
-    )
-    button_2: ButtonSettings = Field(
-        default_factory=ButtonSettings
-    )
+    button_1: ButtonSettings = Field(default_factory=ButtonSettings)
+    button_2: ButtonSettings = Field(default_factory=ButtonSettings)
 
     model_config = ConfigDict(
         validate_assignment=True,
@@ -210,12 +206,8 @@ class EliteDangerousSettings(BaseModel):
 
 
 class Settings(BaseSettings):
-    general: GeneralSettings = Field(
-        default_factory=GeneralSettings
-    )
-    rich_presence: RichPrensenceSettings = Field(
-        default_factory=RichPrensenceSettings
-    )
+    general: GeneralSettings = Field(default_factory=GeneralSettings)
+    rich_presence: RichPrensenceSettings = Field(default_factory=RichPrensenceSettings)
     elite_dangerous: EliteDangerousSettings = Field(
         default_factory=EliteDangerousSettings
     )

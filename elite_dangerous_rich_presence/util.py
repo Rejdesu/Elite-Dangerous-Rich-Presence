@@ -37,6 +37,4 @@ def now_as_iso() -> str:
 
 
 def iso_to_unix(timestamp: str) -> int:
-    return calendar.timegm(
-        time.strptime(timestamp, "%Y-%m-%dT%H:%M:%SZ")
-    )
+    return calendar.timegm(time.strptime(timestamp, "%Y-%m-%dT%H:%M:%SZ"))

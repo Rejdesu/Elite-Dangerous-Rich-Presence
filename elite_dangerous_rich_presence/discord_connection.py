@@ -81,9 +81,7 @@ class DiscordConnection:
             )
 
     def set_activity(self, activity: dict | None):
-        self.activity = (
-            dict(activity) if activity is not None else None
-        )
+        self.activity = dict(activity) if activity is not None else None
 
         if self.state is not None:
             self.state.set_activity(self.activity)

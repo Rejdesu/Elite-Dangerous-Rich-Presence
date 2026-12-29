@@ -63,6 +63,7 @@ class SecondaryText(QLabel):
         self.setObjectName("secondaryText")
         self.setWordWrap(True)
 
+
 class PageHeader(QWidget):
     def __init__(
         self,

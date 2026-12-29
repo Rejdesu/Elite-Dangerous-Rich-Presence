@@ -53,13 +53,9 @@ class NativeNotifications:
                 self.disconnect()
                 return False
 
-            self.interface.on_action_invoked(
-                self.on_action_invoked
-            )
+            self.interface.on_action_invoked(self.on_action_invoked)
 
-            self.interface.on_notification_closed(
-                self.on_notification_closed
-            )
+            self.interface.on_notification_closed(self.on_notification_closed)
 
             logger.debug("Native notification service connected")
 

@@ -43,9 +43,7 @@ class GeneralOptions(QWidget):
 
         page = QWidget()
         layout = QVBoxLayout(page)
-        layout.setSizeConstraint(
-            QLayout.SizeConstraint.SetMinimumSize
-        )
+        layout.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
         layout.setContentsMargins(16, 12, 16, 16)
 
         scroll.setWidget(page)
@@ -72,13 +70,10 @@ class GeneralOptions(QWidget):
 
         for label, attribute in options:
             checkbox = QCheckBox(label)
-            checkbox.setChecked(
-                getattr(settings.general, attribute)
-            )
+            checkbox.setChecked(getattr(settings.general, attribute))
 
             checkbox.toggled.connect(
-                lambda checked, key=attribute:
-                self.set_value(key, checked)
+                lambda checked, key=attribute: self.set_value(key, checked)
             )
 
             behavior_layout.addWidget(checkbox)
@@ -93,15 +88,9 @@ class GeneralOptions(QWidget):
         description.setWordWrap(True)
 
         self.journal_path = QLineEdit()
-        self.journal_path.setPlaceholderText(
-            "Enter a journal directory"
-        )
-        self.journal_path.setText(
-            str(settings.general.journal_path or "")
-        )
-        self.journal_path.editingFinished.connect(
-            self.validate_journal_path
-        )
+        self.journal_path.setPlaceholderText("Enter a journal directory")
+        self.journal_path.setText(str(settings.general.journal_path or ""))
+        self.journal_path.editingFinished.connect(self.validate_journal_path)
 
         browse_button = QPushButton("Browse...")
         browse_button.clicked.connect(self.browse_journal_path)
@@ -125,12 +114,14 @@ class GeneralOptions(QWidget):
         logging_group.addLayout(logging_layout)
 
         log_level = ScrollSafeComboBox()
-        log_level.addItems([
-            "Debug",
-            "Info",
-            "Warning",
-            "Error",
-        ])
+        log_level.addItems(
+            [
+                "Debug",
+                "Info",
+                "Warning",
+                "Error",
+            ]
+        )
         log_level.setCurrentText(settings.general.log_level)
 
         log_level.currentTextChanged.connect(
@@ -177,9 +168,7 @@ class GeneralOptions(QWidget):
                 str(error),
             )
 
-        self.journal_path.setText(
-            str(settings.general.journal_path or "")
-        )
+        self.journal_path.setText(str(settings.general.journal_path or ""))
 
     def browse_journal_path(self):
         directory = QFileDialog.getExistingDirectory(

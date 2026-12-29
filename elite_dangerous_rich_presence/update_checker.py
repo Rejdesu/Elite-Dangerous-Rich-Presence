@@ -10,13 +10,9 @@ from elite_dangerous_rich_presence import __version__
 
 REPOSITORY = "Rejdesu/Elite-Dangerous-Rich-Presence"
 
-LATEST_RELEASE_URL = (
-    f"https://github.com/{REPOSITORY}/releases/latest"
-)
+LATEST_RELEASE_URL = f"https://github.com/{REPOSITORY}/releases/latest"
 
-API_LATEST_RELEASE_URL = (
-    f"https://api.github.com/repos/{REPOSITORY}/releases/latest"
-)
+API_LATEST_RELEASE_URL = f"https://api.github.com/repos/{REPOSITORY}/releases/latest"
 
 REQUEST_TIMEOUT = 10.0
 

@@ -23,13 +23,9 @@ def recover_paths(data: dict) -> dict:
             if not path.is_dir():
                 discovered = find_journal_path()
 
-                general["journal_path"] = (
-                    str(discovered) if discovered else None
-                )
+                general["journal_path"] = str(discovered) if discovered else None
 
-                logger.warning(
-                    "Configured journal directory is unavailable"
-                )
+                logger.warning("Configured journal directory is unavailable")
 
     elite = data.get("elite_dangerous")
 
@@ -47,9 +43,7 @@ def recover_paths(data: dict) -> dict:
                 elite["path"] = ""
                 elite["auto_launch"] = False
 
-                logger.warning(
-                    "Configured game executable is unavailable"
-                )
+                logger.warning("Configured game executable is unavailable")
 
     return data
 
@@ -69,20 +63,14 @@ def load_configuration(path: Path) -> dict:
 
 def backup_invalid_configuration(path: Path) -> Path:
     """Preserve an invalid configuration before recovery."""
-    timestamp = datetime.now(timezone.utc).strftime(
-        "%Y%m%d-%H%M%S"
-    )
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
 
     unique_id = uuid4().hex[:8]
 
-    backup = path.with_name(
-        f"{path.stem}.invalid-{timestamp}-{unique_id}{path.suffix}"
-    )
+    backup = path.with_name(f"{path.stem}.invalid-{timestamp}-{unique_id}{path.suffix}")
 
     path.rename(backup)
 
-    logger.warning(
-        "Invalid configuration preserved at {}", backup
-    )
+    logger.warning("Invalid configuration preserved at {}", backup)
 
     return backup

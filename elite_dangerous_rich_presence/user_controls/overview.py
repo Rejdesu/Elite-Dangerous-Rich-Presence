@@ -29,7 +29,6 @@ from elite_dangerous_rich_presence.widgets import (
 ASSETS_DIR = Path(__file__).resolve().parents[2] / "assets"
 
 
-
 class OverviewOptions(QWidget):
     """Display live application and Rich Presence status."""
 
@@ -50,9 +49,7 @@ class OverviewOptions(QWidget):
         layout = QVBoxLayout(page)
         layout.setContentsMargins(16, 12, 16, 16)
         layout.setSpacing(12)
-        layout.setSizeConstraint(
-            QLayout.SizeConstraint.SetMinimumSize
-        )
+        layout.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
 
         layout.addWidget(
             PageHeader(
@@ -65,12 +62,8 @@ class OverviewOptions(QWidget):
         # Rich Presence preview
         preview_group = SectionCard("Rich Presence Preview")
 
-        self.empty_label = SecondaryText(
-            "No active Rich Presence"
-        )
-        self.empty_label.setAlignment(
-            Qt.AlignmentFlag.AlignCenter
-        )
+        self.empty_label = SecondaryText("No active Rich Presence")
+        self.empty_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.empty_label.setMinimumHeight(100)
 
         self.activity_widget = QFrame()
@@ -87,16 +80,12 @@ class OverviewOptions(QWidget):
 
         presence_layout = QHBoxLayout()
         presence_layout.setSpacing(16)
-        presence_layout.setAlignment(
-            Qt.AlignmentFlag.AlignTop
-        )
+        presence_layout.setAlignment(Qt.AlignmentFlag.AlignTop)
 
         self.asset_label = QLabel()
         self.asset_label.setFixedSize(104, 104)
         self.asset_label.setObjectName("previewArtwork")
-        self.asset_label.setAlignment(
-            Qt.AlignmentFlag.AlignCenter
-        )
+        self.asset_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         self.current_asset = None
 
@@ -148,9 +137,7 @@ class OverviewOptions(QWidget):
             button = QPushButton()
             button.setObjectName("previewButton")
             button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-            button.setAttribute(
-                Qt.WidgetAttribute.WA_TransparentForMouseEvents
-            )
+            button.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
             button.hide()
 
             self.preview_buttons.append(button)
@@ -162,9 +149,7 @@ class OverviewOptions(QWidget):
         preview_group.addWidget(self.empty_label)
         preview_group.addWidget(self.activity_widget)
         preview_group.addWidget(
-            SecondaryText(
-                "Live preview of your current Discord activity."
-            )
+            SecondaryText("Live preview of your current Discord activity.")
         )
 
         layout.addWidget(preview_group)
@@ -180,12 +165,8 @@ class OverviewOptions(QWidget):
         self.event_label = SecondaryText("None")
         self.event_label.setTextFormat(Qt.TextFormat.PlainText)
 
-        journal_layout.addRow(
-            "Monitoring status:", self.journal_label
-        )
-        journal_layout.addRow(
-            "Latest event:", self.event_label
-        )
+        journal_layout.addRow("Monitoring status:", self.journal_label)
+        journal_layout.addRow("Latest event:", self.event_label)
 
         journal_card.addLayout(journal_layout)
 
@@ -195,9 +176,7 @@ class OverviewOptions(QWidget):
         launch_card = SectionCard("Quick Launch")
 
         launch_card.addWidget(
-            SecondaryText(
-                "Launch Elite Dangerous using your configured launch method."
-            )
+            SecondaryText("Launch Elite Dangerous using your configured launch method.")
         )
 
         self.launch_button = QPushButton("Launch Elite Dangerous")
@@ -245,12 +224,8 @@ class OverviewOptions(QWidget):
             "Not running": "Launch Elite Dangerous",
         }
 
-        self.launch_button.setText(
-            labels.get(status, "Launch unavailable")
-        )
-        self.launch_button.setEnabled(
-            status == "Not running"
-        )
+        self.launch_button.setText(labels.get(status, "Launch unavailable"))
+        self.launch_button.setEnabled(status == "Not running")
 
     def launch_game(self):
         if any_active():
@@ -291,9 +266,7 @@ class OverviewOptions(QWidget):
         )
 
     def update_artwork(self, asset, description=None):
-        self.asset_label.setToolTip(
-            str(description) if description else ""
-        )
+        self.asset_label.setToolTip(str(description) if description else "")
 
         if asset == self.current_asset and self.asset_label.pixmap():
             return
@@ -320,9 +293,7 @@ class OverviewOptions(QWidget):
         pixmap = QPixmap(str(path))
 
         if pixmap.isNull():
-            pixmap = QPixmap(
-                str(ASSETS_DIR / "logo_large.png")
-            )
+            pixmap = QPixmap(str(ASSETS_DIR / "logo_large.png"))
 
         if pixmap.isNull():
             self.asset_label.clear()
@@ -339,9 +310,7 @@ class OverviewOptions(QWidget):
         rounded.fill(Qt.GlobalColor.transparent)
 
         painter = QPainter(rounded)
-        painter.setRenderHint(
-            QPainter.RenderHint.Antialiasing
-        )
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
 
         clip = QPainterPath()
         clip.addRoundedRect(
@@ -411,9 +380,7 @@ class OverviewOptions(QWidget):
 
     def set_elapsed_start(self, timestamp):
         try:
-            self.start_timestamp = (
-                int(timestamp) if timestamp is not None else None
-            )
+            self.start_timestamp = int(timestamp) if timestamp is not None else None
         except (TypeError, ValueError, OverflowError):
             self.start_timestamp = None
 
@@ -441,6 +408,4 @@ class OverviewOptions(QWidget):
         hours, remainder = divmod(elapsed, 3600)
         minutes, seconds = divmod(remainder, 60)
 
-        self.elapsed_label.setText(
-            f"{hours:02d}:{minutes:02d}:{seconds:02d} elapsed"
-        )
+        self.elapsed_label.setText(f"{hours:02d}:{minutes:02d}:{seconds:02d} elapsed")

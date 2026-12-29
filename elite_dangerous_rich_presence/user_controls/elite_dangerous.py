@@ -48,9 +48,7 @@ class EliteDangerousOptions(QWidget):
         layout = QVBoxLayout(page)
         layout.setContentsMargins(16, 12, 16, 16)
         layout.setSpacing(12)
-        layout.setSizeConstraint(
-            QLayout.SizeConstraint.SetMinimumSize
-        )
+        layout.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
 
         scroll.setWidget(page)
         outer_layout.addWidget(scroll)
@@ -74,14 +72,11 @@ class EliteDangerousOptions(QWidget):
         self.launch_mode.addItem("Steam (Proton)", LaunchMode.STEAM)
         self.launch_mode.addItem("Custom executable", LaunchMode.EXECUTABLE)
 
-
         self.launch_mode.setCurrentIndex(
             self.launch_mode.findData(self.config.launch_mode)
         )
 
-        self.launch_mode.currentIndexChanged.connect(
-            self.change_launch_mode
-        )
+        self.launch_mode.currentIndexChanged.connect(self.change_launch_mode)
 
         self.path_field = QLineEdit()
         self.path_field.setText(str(self.config.path))
@@ -108,9 +103,7 @@ class EliteDangerousOptions(QWidget):
         game_group = SectionCard("Game Launcher")
         game_layout = game_group.content
 
-        self.auto_launch = QCheckBox(
-            "Launch Elite Dangerous when EDRP starts"
-        )
+        self.auto_launch = QCheckBox("Launch Elite Dangerous when EDRP starts")
         self.auto_launch.setChecked(self.config.auto_launch)
         self.auto_launch.toggled.connect(self.save_auto_launch)
 
@@ -143,9 +136,7 @@ class EliteDangerousOptions(QWidget):
         previous = self.config.model_dump()
 
         try:
-            updated = type(self.config).model_validate(
-                {**previous, **values}
-            )
+            updated = type(self.config).model_validate({**previous, **values})
 
             settings.elite_dangerous = updated
             write_settings_json(settings)

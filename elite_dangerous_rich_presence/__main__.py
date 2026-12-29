@@ -123,13 +123,9 @@ async def backend(state: AppState, window: SettingsApp):
     journal_task = asyncio.create_task(journal_reader.watch())
     discord_task = asyncio.create_task(connection.watch())
 
-    lifecycle_task = asyncio.create_task(
-        watch_lifecycle(QApplication.instance().quit)
-    )
+    lifecycle_task = asyncio.create_task(watch_lifecycle(QApplication.instance().quit))
 
-    status_task = asyncio.create_task(
-        watch_status(state, journal_task)
-    )
+    status_task = asyncio.create_task(watch_status(state, journal_task))
 
     settings_task = asyncio.create_task(
         watch_presence_settings(
@@ -139,9 +135,7 @@ async def backend(state: AppState, window: SettingsApp):
         )
     )
 
-    update_task = asyncio.create_task(
-        check_and_notify(window, notifications)
-    )
+    update_task = asyncio.create_task(check_and_notify(window, notifications))
 
     tasks = (
         journal_task,
@@ -155,9 +149,7 @@ async def backend(state: AppState, window: SettingsApp):
     try:
         if settings.elite_dangerous.auto_launch:
             if any_active():
-                logger.debug(
-                    "Elite Dangerous or its launcher is already running"
-                )
+                logger.debug("Elite Dangerous or its launcher is already running")
             else:
                 try:
                     logger.info("Automatic game launch enabled")
@@ -232,9 +224,7 @@ def main():
         window.start()
 
         with loop:
-            backend_task = loop.create_task(
-                backend(state, window)
-            )
+            backend_task = loop.create_task(backend(state, window))
 
             try:
                 loop.run_forever()

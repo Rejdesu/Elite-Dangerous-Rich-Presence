@@ -31,12 +31,8 @@ class StatusIndicator(QWidget):
         self.animation.setEndValue(1.0)
         self.animation.setDuration(1800)
         self.animation.setLoopCount(-1)
-        self.animation.setEasingCurve(
-            QEasingCurve.Type.InOutSine
-        )
-        self.animation.valueChanged.connect(
-            self.update_pulse
-        )
+        self.animation.setEasingCurve(QEasingCurve.Type.InOutSine)
+        self.animation.valueChanged.connect(self.update_pulse)
 
     def set_status(self, status):
         self.color = QColor(COLORS[status])
@@ -56,9 +52,7 @@ class StatusIndicator(QWidget):
 
     def paintEvent(self, event):
         painter = QPainter(self)
-        painter.setRenderHint(
-            QPainter.RenderHint.Antialiasing
-        )
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.setPen(QColor(0, 0, 0, 0))
 
         center = 9.0
@@ -120,21 +114,15 @@ class ApplicationStatusBar(QStatusBar):
         self.addWidget(self.discord)
         self.addPermanentWidget(self.game)
 
-        state.discord_changed.connect(
-            self.update_discord
-        )
-        state.game_changed.connect(
-            self.update_game
-        )
+        state.discord_changed.connect(self.update_discord)
+        state.game_changed.connect(self.update_game)
 
         self.update_discord(state.discord_connected)
         self.update_game(state.game_status)
 
     def update_discord(self, connected):
         self.discord.set_status(
-            "Discord: Connected"
-            if connected
-            else "Discord: Disconnected",
+            "Discord: Connected" if connected else "Discord: Disconnected",
             "success" if connected else "error",
         )
 

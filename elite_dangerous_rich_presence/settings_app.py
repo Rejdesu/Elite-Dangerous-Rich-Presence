@@ -45,10 +45,7 @@ class SettingsApp(QMainWindow):
         self.setWindowTitle("Elite Dangerous Rich Presence")
         self.configure_window_size()
 
-        icon_path = (
-            Path(__file__).resolve().parent.parent
-            / "elite-dangerous-clean.ico"
-        )
+        icon_path = Path(__file__).resolve().parent.parent / "elite-dangerous-clean.ico"
 
         if icon_path.is_file():
             self.setWindowIcon(QIcon(str(icon_path)))
@@ -117,12 +114,8 @@ class SettingsApp(QMainWindow):
         )
 
         for label, name in categories:
-            inactive = QIcon(
-                str(assets / f"nav_{name}_inactive.svg")
-            )
-            active = QIcon(
-                str(assets / f"nav_{name}_active.svg")
-            )
+            inactive = QIcon(str(assets / f"nav_{name}_inactive.svg"))
+            active = QIcon(str(assets / f"nav_{name}_active.svg"))
 
             self.navigation_icons.append((inactive, active))
 
@@ -130,9 +123,7 @@ class SettingsApp(QMainWindow):
             item.setSizeHint(QSize(0, 44))
             self.navigation.addItem(item)
 
-        self.navigation.currentRowChanged.connect(
-            self.update_navigation_icons
-        )
+        self.navigation.currentRowChanged.connect(self.update_navigation_icons)
 
         version = QLabel(f"Version {__version__}")
         version.setObjectName("sidebarVersion")
@@ -162,35 +153,25 @@ class SettingsApp(QMainWindow):
         self.pages.addWidget(EliteDangerousOptions())
         self.pages.addWidget(AboutOptions(self.windowIcon()))
 
-        self.navigation.currentRowChanged.connect(
-            self.pages.setCurrentIndex
-        )
+        self.navigation.currentRowChanged.connect(self.pages.setCurrentIndex)
 
         layout.addWidget(sidebar)
         layout.addWidget(self.pages, 1)
 
         self.navigation.setCurrentRow(0)
 
-        self.setStatusBar(
-            ApplicationStatusBar(self.state, self)
-        )
+        self.setStatusBar(ApplicationStatusBar(self.state, self))
 
     def update_navigation_icons(self, selected_row):
-        for index, (inactive, active) in enumerate(
-            self.navigation_icons
-        ):
+        for index, (inactive, active) in enumerate(self.navigation_icons):
             item = self.navigation.item(index)
-            item.setIcon(
-                active if index == selected_row else inactive
-            )
+            item.setIcon(active if index == selected_row else inactive)
 
     def initialize_tray(self):
         self.tray = TaskbarApp(self)
         self.tray_available = self.tray.start()
 
-        QApplication.instance().setQuitOnLastWindowClosed(
-            not self.tray_available
-        )
+        QApplication.instance().setQuitOnLastWindowClosed(not self.tray_available)
 
     def start(self):
         self.initialize_tray()

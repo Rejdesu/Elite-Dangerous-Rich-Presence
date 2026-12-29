@@ -87,10 +87,7 @@ class CustomButtonOptions(QWidget):
             message = detail["msg"]
 
             if error_type.startswith("url_"):
-                message = (
-                    "Enter a valid URL beginning "
-                    "with http:// or https://."
-                )
+                message = "Enter a valid URL beginning " "with http:// or https://."
             else:
                 message = message.removeprefix("Value error, ")
 
@@ -129,9 +126,7 @@ class CustomButtonOptions(QWidget):
                 previous,
             )
 
-            self.show_error(
-                self.format_validation_error(error)
-            )
+            self.show_error(self.format_validation_error(error))
 
             return
 
@@ -142,9 +137,7 @@ class CustomButtonOptions(QWidget):
                 previous,
             )
 
-            self.show_error(
-                f"Unable to save button settings.\n\n{error}"
-            )
+            self.show_error(f"Unable to save button settings.\n\n{error}")
 
             return
 

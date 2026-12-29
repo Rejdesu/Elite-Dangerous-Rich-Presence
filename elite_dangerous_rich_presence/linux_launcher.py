@@ -54,9 +54,7 @@ def get_launch_command() -> list[str]:
 
         return [str(executable.resolve()), *arguments]
 
-    raise RuntimeError(
-        "Epic Games launching is not currently supported on Linux."
-    )
+    raise RuntimeError("Epic Games launching is not currently supported on Linux.")
 
 
 def launch_elite_dangerous():

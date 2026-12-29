@@ -1,24 +1,26 @@
 from elite_dangerous_rich_presence.activity_timer import ActivityTimer
 
 
-ACTIVITY_EVENTS = frozenset({
-    "LoadGame",
-    "Location",
-    "Embark",
-    "Disembark",
-    "Docked",
-    "Undocked",
-    "SupercruiseEntry",
-    "SupercruiseExit",
-    "FSDJump",
-    "CarrierJump",
-    "Touchdown",
-    "Liftoff",
-    "LaunchSRV",
-    "DockSRV",
-    "DropShipDeployed",
-    "DropShipDeploy",
-})
+ACTIVITY_EVENTS = frozenset(
+    {
+        "LoadGame",
+        "Location",
+        "Embark",
+        "Disembark",
+        "Docked",
+        "Undocked",
+        "SupercruiseEntry",
+        "SupercruiseExit",
+        "FSDJump",
+        "CarrierJump",
+        "Touchdown",
+        "Liftoff",
+        "LaunchSRV",
+        "DockSRV",
+        "DropShipDeployed",
+        "DropShipDeploy",
+    }
+)
 
 
 class ActivityTracker:
@@ -45,10 +47,7 @@ class ActivityTracker:
             self.timer.start_session(timestamp, name)
             return
 
-        if (
-            name == "Music"
-            and event.get("MusicTrack") == "MainMenu"
-        ):
+        if name == "Music" and event.get("MusicTrack") == "MainMenu":
             self.timer.update_activity(timestamp, "MainMenu")
             return
 

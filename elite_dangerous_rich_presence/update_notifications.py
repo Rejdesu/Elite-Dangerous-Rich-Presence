@@ -44,9 +44,7 @@ def show_update_dialog(window, update: UpdateInfo):
 
     dialog.addButton(QMessageBox.StandardButton.Close)
 
-    view_button.clicked.connect(
-        lambda: open_release_page(update)
-    )
+    view_button.clicked.connect(lambda: open_release_page(update))
 
     dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
     dialog.setModal(False)

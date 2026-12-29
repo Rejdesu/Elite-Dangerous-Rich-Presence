@@ -68,10 +68,7 @@ def find_journal_path() -> Path | None:
     """Locate the Elite Dangerous Proton journal directory."""
     for library in find_steam_libraries():
         users_path = (
-            library
-            / "steamapps/compatdata"
-            / STEAM_APP_ID
-            / "pfx/drive_c/users"
+            library / "steamapps/compatdata" / STEAM_APP_ID / "pfx/drive_c/users"
         )
 
         for path in users_path.glob(

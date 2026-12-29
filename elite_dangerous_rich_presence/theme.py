@@ -82,9 +82,7 @@ def load_stylesheet() -> str:
         )
 
     checkbox_path = (
-        Path(__file__).resolve().parent
-        / "ui_assets"
-        / "checkbox_checked.svg"
+        Path(__file__).resolve().parent / "ui_assets" / "checkbox_checked.svg"
     )
 
     stylesheet = stylesheet.replace(

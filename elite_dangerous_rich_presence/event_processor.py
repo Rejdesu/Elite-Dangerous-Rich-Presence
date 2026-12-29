@@ -393,13 +393,16 @@ class EventProcessor:
                 self.multicrew_mode = "Multicrew"
 
             # Powerplay
-            case {
-                "event": "PowerplayJoin",
-                "Power": power,
-            } | {
-                "event": "PowerplayDefect",
-                "ToPower": power,
-            }:
+            case (
+                {
+                    "event": "PowerplayJoin",
+                    "Power": power,
+                }
+                | {
+                    "event": "PowerplayDefect",
+                    "ToPower": power,
+                }
+            ):
                 self.power = power
 
             case {"event": "PowerplayLeave"}:
@@ -449,10 +452,7 @@ class EventProcessor:
             if conf.multicrew_mode:
                 state.append(mode)
             elif conf.gamemode and self.game_mode:
-                state.append(
-                    "Private" if self.game_mode == "Group"
-                    else self.game_mode
-                )
+                state.append("Private" if self.game_mode == "Group" else self.game_mode)
         elif conf.gamemode and mode:
             state.append(mode)
 

@@ -37,9 +37,7 @@ class AboutOptions(QWidget):
         layout = QVBoxLayout(page)
         layout.setContentsMargins(16, 12, 16, 16)
         layout.setSpacing(12)
-        layout.setSizeConstraint(
-            QLayout.SizeConstraint.SetMinimumSize
-        )
+        layout.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
 
         layout.addWidget(PageHeader("About"))
         layout.addSpacing(4)
@@ -62,14 +60,11 @@ class AboutOptions(QWidget):
         name.setObjectName("cardHeading")
         name.setWordWrap(True)
 
-        version = QLabel(
-            f"Version {__version__} · Linux Edition"
-        )
+        version = QLabel(f"Version {__version__} · Linux Edition")
         version.setObjectName("aboutVersion")
 
         description = SecondaryText(
-            "Display your in-game activity through "
-            "Discord Rich Presence."
+            "Display your in-game activity through " "Discord Rich Presence."
         )
 
         information.addWidget(name)
@@ -111,8 +106,7 @@ class AboutOptions(QWidget):
         links.addWidget(
             self.link(
                 "Linux fork",
-                "https://github.com/Rejdesu/"
-                "Elite-Dangerous-Rich-Presence",
+                "https://github.com/Rejdesu/" "Elite-Dangerous-Rich-Presence",
             )
         )
 
@@ -121,8 +115,7 @@ class AboutOptions(QWidget):
         links.addWidget(
             self.link(
                 "Original repository",
-                "https://github.com/VeeLume/"
-                "Elite-Dangerous-Rich-Presence",
+                "https://github.com/VeeLume/" "Elite-Dangerous-Rich-Presence",
             )
         )
 
@@ -135,9 +128,7 @@ class AboutOptions(QWidget):
         license_name.setObjectName("cardHeading")
 
         license_card.addWidget(license_name)
-        license_card.addWidget(
-            QLabel("Copyright (c) 2019 VeeLume")
-        )
+        license_card.addWidget(QLabel("Copyright (c) 2019 VeeLume"))
         license_card.addWidget(
             SecondaryText(
                 "The software is licensed under the MIT License. "

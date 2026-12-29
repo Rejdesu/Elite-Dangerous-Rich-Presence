@@ -18,15 +18,21 @@ def xdg_directory(variable: str, default: Path) -> Path:
     return default
 
 
-CONFIG_DIR = xdg_directory(
-    "XDG_CONFIG_HOME",
-    Path.home() / ".config",
-) / APP_NAME
+CONFIG_DIR = (
+    xdg_directory(
+        "XDG_CONFIG_HOME",
+        Path.home() / ".config",
+    )
+    / APP_NAME
+)
 
-STATE_DIR = xdg_directory(
-    "XDG_STATE_HOME",
-    Path.home() / ".local" / "state",
-) / APP_NAME
+STATE_DIR = (
+    xdg_directory(
+        "XDG_STATE_HOME",
+        Path.home() / ".local" / "state",
+    )
+    / APP_NAME
+)
 
 LOG_DIR = STATE_DIR / "logs"
 SETTINGS_FILE = CONFIG_DIR / "settings.json"

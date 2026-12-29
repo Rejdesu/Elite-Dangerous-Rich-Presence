@@ -155,13 +155,8 @@ class JournalReader:
                     if not isinstance(event, dict) or "event" not in event:
                         continue
 
-                    if (
-                        self.continuation
-                        and event["event"] == "Fileheader"
-                    ):
-                        logger.debug(
-                            "Continuation header skipped"
-                        )
+                    if self.continuation and event["event"] == "Fileheader":
+                        logger.debug("Continuation header skipped")
                         continue
 
                     await self.queue.put(event)

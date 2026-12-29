@@ -45,9 +45,7 @@ class RichPresenceOptions(QWidget):
         layout = QVBoxLayout(content)
         layout.setContentsMargins(16, 12, 16, 16)
         layout.setSpacing(12)
-        layout.setSizeConstraint(
-            QLayout.SizeConstraint.SetMinimumSize
-        )
+        layout.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
 
         layout.addWidget(
             PageHeader(
@@ -82,13 +80,12 @@ class RichPresenceOptions(QWidget):
 
         for label, attribute in options:
             checkbox = QCheckBox(label)
-            checkbox.setChecked(
-                getattr(settings.rich_presence, attribute)
-            )
+            checkbox.setChecked(getattr(settings.rich_presence, attribute))
 
             checkbox.toggled.connect(
-                lambda checked, key=attribute, control=checkbox:
-                self.set_value(key, checked, control)
+                lambda checked, key=attribute, control=checkbox: self.set_value(
+                    key, checked, control
+                )
             )
 
             self.information_controls.append(checkbox)
@@ -105,17 +102,13 @@ class RichPresenceOptions(QWidget):
         self.timer_mode.addItem("Session", "session")
 
         self.timer_mode.setCurrentIndex(
-            self.timer_mode.findData(
-                settings.rich_presence.timer_mode
-            )
+            self.timer_mode.findData(settings.rich_presence.timer_mode)
         )
 
         self.timer_description = SecondaryText("")
         self.timer_description.setWordWrap(True)
 
-        self.timer_mode.currentIndexChanged.connect(
-            self.change_timer_mode
-        )
+        self.timer_mode.currentIndexChanged.connect(self.change_timer_mode)
 
         timer_form = QFormLayout()
         timer_form.setContentsMargins(0, 0, 0, 0)
@@ -188,21 +181,15 @@ class RichPresenceOptions(QWidget):
         self.update_columns(columns, width >= 600)
 
     def update_columns(self, columns, side_by_side):
-        if getattr(self, "_grid_state", None) == (
-            columns, side_by_side
-        ):
+        if getattr(self, "_grid_state", None) == (columns, side_by_side):
             return
 
         self._grid_state = (columns, side_by_side)
 
         for column in range(3):
-            self.information_grid.setColumnStretch(
-                column, int(column < columns)
-            )
+            self.information_grid.setColumnStretch(column, int(column < columns))
 
-        for index, checkbox in enumerate(
-            self.information_controls
-        ):
+        for index, checkbox in enumerate(self.information_controls):
             self.information_grid.removeWidget(checkbox)
             self.information_grid.addWidget(
                 checkbox,
@@ -223,9 +210,7 @@ class RichPresenceOptions(QWidget):
             self.button_separator.setMaximumHeight(16777215)
 
             self.buttons_grid.addWidget(self.button_1, 0, 0)
-            self.buttons_grid.addWidget(
-                self.button_separator, 0, 1
-            )
+            self.buttons_grid.addWidget(self.button_separator, 0, 1)
             self.buttons_grid.addWidget(self.button_2, 0, 2)
 
             self.buttons_grid.setColumnStretch(0, 1)
@@ -236,9 +221,7 @@ class RichPresenceOptions(QWidget):
             self.button_separator.setFixedHeight(1)
 
             self.buttons_grid.addWidget(self.button_1, 0, 0)
-            self.buttons_grid.addWidget(
-                self.button_separator, 1, 0
-            )
+            self.buttons_grid.addWidget(self.button_separator, 1, 0)
             self.buttons_grid.addWidget(self.button_2, 2, 0)
 
             self.buttons_grid.setColumnStretch(0, 1)
@@ -247,20 +230,16 @@ class RichPresenceOptions(QWidget):
     def update_timer_description(self):
         descriptions = {
             "activity": (
-                "Resets the timer whenever your "
-                "current gameplay activity changes."
+                "Resets the timer whenever your " "current gameplay activity changes."
             ),
             "session": (
-                "Tracks the total elapsed time "
-                "of your current game session."
+                "Tracks the total elapsed time " "of your current game session."
             ),
         }
 
         mode = self.timer_mode.currentData()
 
-        self.timer_description.setText(
-            descriptions.get(mode, "")
-        )
+        self.timer_description.setText(descriptions.get(mode, ""))
 
     def change_timer_mode(self, index):
         previous = settings.rich_presence.timer_mode
@@ -274,9 +253,7 @@ class RichPresenceOptions(QWidget):
             settings.rich_presence.timer_mode = previous
 
             self.timer_mode.blockSignals(True)
-            self.timer_mode.setCurrentIndex(
-                self.timer_mode.findData(previous)
-            )
+            self.timer_mode.setCurrentIndex(self.timer_mode.findData(previous))
             self.timer_mode.blockSignals(False)
 
             QMessageBox.warning(

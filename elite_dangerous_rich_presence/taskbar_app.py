@@ -23,10 +23,7 @@ class TaskbarApp(QSystemTrayIcon):
         self.window = window
         self.notification_callback = None
 
-        icon_path = (
-            Path(__file__).resolve().parent.parent
-            / "elite-dangerous-clean.ico"
-        )
+        icon_path = Path(__file__).resolve().parent.parent / "elite-dangerous-clean.ico"
 
         icon = QIcon(str(icon_path))
 
@@ -40,14 +37,10 @@ class TaskbarApp(QSystemTrayIcon):
 
         self.menu = QMenu(window)
 
-        self.toggle_action = self.menu.addAction(
-            "Show / Hide Window"
-        )
+        self.toggle_action = self.menu.addAction("Show / Hide Window")
         self.toggle_action.triggered.connect(self.toggle_window)
 
-        self.launch_action = self.menu.addAction(
-            "Launch Elite Dangerous"
-        )
+        self.launch_action = self.menu.addAction("Launch Elite Dangerous")
         self.launch_action.triggered.connect(self.launch_game)
 
         self.menu.addSeparator()

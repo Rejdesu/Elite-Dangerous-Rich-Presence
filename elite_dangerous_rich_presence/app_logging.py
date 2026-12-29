@@ -23,9 +23,7 @@ def log_filter(record: dict) -> bool:
     if _runtime_settings is None:
         minimum = logger.level("INFO").no
     else:
-        minimum = logger.level(
-            _runtime_settings.general.log_level.upper()
-        ).no
+        minimum = logger.level(_runtime_settings.general.log_level.upper()).no
 
     return record["level"].no >= minimum
 

@@ -62,6 +62,7 @@ dependencies = [
     { name = "pydantic-settings" },
     { name = "pypresence" },
     { name = "pyside6" },
+    { name = "qasync" },
     { name = "vdf" },
 ]
 
@@ -79,6 +80,7 @@ requires-dist = [
     { name = "pydantic-settings", specifier = ">=2.5.2" },
     { name = "pypresence", specifier = ">=4.3.0" },
     { name = "pyside6", specifier = ">=6.8" },
+    { name = "qasync", specifier = ">=0.29.1" },
     { name = "vdf", specifier = ">=3.4" },
 ]
 
@@ -415,6 +417,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/85/9f/01a1a99704853cb63f253eea009390c88e7131c67e66a0a02099a8c917cb/pywin32-ctypes-0.2.3.tar.gz", hash = "sha256:d162dc04946d704503b2edc4d55f3dba5c1d539ead017afa00142c38b9885755", size = 29471, upload-time = "2024-08-14T10:15:34.626Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/de/3d/8161f7711c017e01ac9f008dfddd9410dff3674334c233bde66e7ba65bbf/pywin32_ctypes-0.2.3-py3-none-any.whl", hash = "sha256:8a1513379d709975552d202d942d9837758905c8d01eb82b8bcc30918929e7b8", size = 30756, upload-time = "2024-08-14T10:15:33.187Z" },
+]
+
+[[package]]
+name = "qasync"
+version = "0.29.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/09/3b/c769ac0cee6efffe7cf0cb330b36ea33d02f8d675a800dc4f14e03813703/qasync-0.29.1.tar.gz", hash = "sha256:533a0fb45f9999cdc6722dd61cbf8f965f4268df1f8e20d9104bb02cf8e0ac45", size = 15519, upload-time = "2026-12-17T18:52:51.654Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f2/b7/79a35eea08e5d2a8e7c2938b02bd883b5d85c26cbd1b376d45a8c051e4a7/qasync-0.29.1-py3-none-any.whl", hash = "sha256:8818aa6a79897bad3ec3f841cbd144f633648464ae965809f33b1841362d5cfc", size = 17658, upload-time = "2026-12-17T18:52:50.766Z" },
 ]
 
 [[package]]

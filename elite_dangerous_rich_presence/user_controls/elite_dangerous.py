@@ -1,227 +1,212 @@
-import os
-import subprocess
-from typing import Any
-
-import flet as ft
-from flet_core.types import (
-    AnimationValue,
-    ClipBehavior,
-    OffsetValue,
-    ResponsiveNumber,
-    RotateValue,
-    ScaleValue,
+from PySide6.QtWidgets import (
+    QCheckBox,
+    QComboBox,
+    QFileDialog,
+    QFormLayout,
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QMessageBox,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
 )
-from loguru import logger
 
+from elite_dangerous_rich_presence.linux_launcher import (
+    launch_elite_dangerous,
+)
+from elite_dangerous_rich_presence.linux_processes import any_active
 from elite_dangerous_rich_presence.settings_config import (
-    LaunchMode,
-    save_afterwards,
     settings,
+    write_settings_json,
 )
+from elite_dangerous_rich_presence.util import LaunchMode
 
 
-def get_launch_url() -> str:
-    return {
-        LaunchMode.STEAM: f"{settings.elite_dangerous.path}//{settings.elite_dangerous.arguments}",
-        LaunchMode.EPIC: str(settings.elite_dangerous.path),
-        LaunchMode.EXECUTABLE: f"{settings.elite_dangerous.path} {settings.elite_dangerous.arguments}",
-    }[settings.elite_dangerous.launch_mode]
+class EliteDangerousOptions(QWidget):
+    def __init__(self, parent=None):
+        super().__init__(parent)
 
+        self.config = settings.elite_dangerous
+        self.build_interface()
 
-def launch_elite_dangerous(*_):
-    url = get_launch_url()
-    if not url.strip():
-        logger.debug("Empty url")
-        return
+    def build_interface(self):
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(16)
 
-    # Each launch_mode needs a different way to launch detatched
-    if settings.elite_dangerous.launch_mode is LaunchMode.EXECUTABLE:
-        logger.debug("Launching executable: {cmd}", cmd=url)
-        subprocess.Popen(
-            url,
-            creationflags=subprocess.DETACHED_PROCESS
-            | subprocess.CREATE_NEW_PROCESS_GROUP
-            | subprocess.CREATE_BREAKAWAY_FROM_JOB,
+        description = QLabel(
+            "Configure how Elite Dangerous is launched on Linux."
         )
-    elif settings.elite_dangerous.launch_mode is LaunchMode.STEAM:
-        logger.debug("Launching via Steam: {url}", url=url)
-        subprocess.Popen(f"explorer.exe {url}")
-    elif settings.elite_dangerous.launch_mode is LaunchMode.EPIC:
-        logger.debug("Launching via Epic: {url}", url=url)
-        os.startfile(url)
+        description.setWordWrap(True)
+        layout.addWidget(description)
 
+        # Launch configuration
+        launch_group = QGroupBox("Launch Configuration")
+        launch_layout = QFormLayout(launch_group)
 
-class EliteDangerousOptions(ft.UserControl):
-    def __init__(
-        self,
-        controls: list[ft.Control] | None = None,
-        ref: ft.Ref | None = None,
-        width: ft.OptionalNumber = None,
-        height: ft.OptionalNumber = None,
-        left: ft.OptionalNumber = None,
-        top: ft.OptionalNumber = None,
-        right: ft.OptionalNumber = None,
-        bottom: ft.OptionalNumber = None,
-        expand: None | bool | int = None,
-        col: ResponsiveNumber | None = None,
-        opacity: ft.OptionalNumber = None,
-        rotate: RotateValue = None,
-        scale: ScaleValue = None,
-        offset: OffsetValue = None,
-        aspect_ratio: ft.OptionalNumber = None,
-        animate_opacity: AnimationValue = None,
-        animate_size: AnimationValue = None,
-        animate_position: AnimationValue = None,
-        animate_rotation: AnimationValue = None,
-        animate_scale: AnimationValue = None,
-        animate_offset: AnimationValue = None,
-        on_animation_end=None,
-        visible: bool | None = None,
-        disabled: bool | None = None,
-        data: Any = None,
-        clip_behavior: ClipBehavior | None = None,
-    ):
-        super().__init__(
-            controls,
-            ref,
-            width,
-            height,
-            left,
-            top,
-            right,
-            bottom,
-            expand,
-            col,
-            opacity,
-            rotate,
-            scale,
-            offset,
-            aspect_ratio,
-            animate_opacity,
-            animate_size,
-            animate_position,
-            animate_rotation,
-            animate_scale,
-            animate_offset,
-            on_animation_end,
-            visible,
-            disabled,
-            data,
-            clip_behavior,
+        self.launch_mode = QComboBox()
+        self.launch_mode.addItem("Steam (Proton)", LaunchMode.STEAM)
+        self.launch_mode.addItem("Custom executable", LaunchMode.EXECUTABLE)
+        self.launch_mode.addItem("Epic Games (Unsupported)", LaunchMode.EPIC)
+
+        self.launch_mode.model().item(2).setEnabled(False)
+
+        self.launch_mode.setCurrentIndex(
+            self.launch_mode.findData(self.config.launch_mode)
         )
 
-        self.elite_path_field = ft.TextField(
-            label="Elite Dangerous Path",
-            value=settings.elite_dangerous.path,
-            on_submit=self.validate_elite_path,
-            on_blur=self.validate_elite_path,
-            disabled=(
-                False
-                if settings.elite_dangerous.launch_mode is LaunchMode.EXECUTABLE
-                else True
-            ),
-        )
-        self.arguments_field = ft.TextField(
-            label="Arguments",
-            value=settings.elite_dangerous.arguments,
-            on_submit=self.set_arguments,
-            on_blur=self.set_arguments,
-            disabled=(
-                True
-                if settings.elite_dangerous.launch_mode is LaunchMode.EPIC
-                else False
-            ),
+        self.launch_mode.currentIndexChanged.connect(
+            self.change_launch_mode
         )
 
-    @save_afterwards
-    async def set_arguments(self, event: ft.ControlEvent):
-        settings.elite_dangerous.arguments = event.control.value
+        self.path_field = QLineEdit()
+        self.path_field.setText(str(self.config.path))
+        self.path_field.setPlaceholderText("Path to a Linux executable")
+        self.path_field.editingFinished.connect(self.save_path)
 
-    @save_afterwards
-    async def set_auto_launch(self, event: ft.ControlEvent):
-        settings.elite_dangerous.auto_launch = event.control.value
+        self.browse_button = QPushButton("Browse...")
+        self.browse_button.clicked.connect(self.browse_executable)
 
-    @save_afterwards
-    async def set_steam(self, event: ft.ControlEvent):
-        settings.elite_dangerous.launch_mode = LaunchMode.STEAM
-        self.elite_path_field.value = "steam://run/359320"
-        self.elite_path_field.disabled = True
-        self.arguments_field.disabled = False
+        path_layout = QHBoxLayout()
+        path_layout.addWidget(self.path_field, 1)
+        path_layout.addWidget(self.browse_button)
 
-        settings.elite_dangerous.path = self.elite_path_field.value
-        await self.update_async()
+        self.arguments_field = QLineEdit()
+        self.arguments_field.setText(self.config.arguments)
+        self.arguments_field.setPlaceholderText("Optional launch arguments")
+        self.arguments_field.editingFinished.connect(self.save_arguments)
 
-    @save_afterwards
-    async def set_epic_games(self, event: ft.ControlEvent):
-        settings.elite_dangerous.launch_mode = LaunchMode.EPIC
-        self.elite_path_field.value = "com.epicgames.launcher://apps/9c203b6ed35846e8a4a9ff1e314f6593?action=launch&silent=true"
-        self.elite_path_field.disabled = True
-        self.arguments_field.disabled = True
+        launch_layout.addRow("Launch method:", self.launch_mode)
+        launch_layout.addRow("Executable:", path_layout)
+        launch_layout.addRow("Arguments:", self.arguments_field)
 
-        settings.elite_dangerous.path = self.elite_path_field.value
-        await self.update_async()
+        # Automatic launching
+        behavior_group = QGroupBox("Application Behavior")
+        behavior_layout = QVBoxLayout(behavior_group)
 
-    @save_afterwards
-    async def set_executable(self, event: ft.ControlEvent):
-        settings.elite_dangerous.launch_mode = LaunchMode.EXECUTABLE
-        self.elite_path_field.value = ""
-        self.elite_path_field.disabled = False
-        self.arguments_field.disabled = False
+        self.auto_launch = QCheckBox(
+            "Launch Elite Dangerous when EDRP starts"
+        )
+        self.auto_launch.setChecked(self.config.auto_launch)
+        self.auto_launch.toggled.connect(self.save_auto_launch)
 
-        settings.elite_dangerous.path = self.elite_path_field.value
-        await self.update_async()
+        behavior_layout.addWidget(self.auto_launch)
 
-    @save_afterwards
-    async def validate_elite_path(self, event: ft.ControlEvent):
-        if settings.elite_dangerous.launch_mode is LaunchMode.EXECUTABLE:
-            try:
-                settings.elite_dangerous.path = self.elite_path_field.value
-            except ValueError as exc:
-                event.page.snack_bar = ft.SnackBar(
-                    content=ft.Text(exc.errors()[0]["msg"])  # type: ignore[attr-defined]
-                )
-                event.page.snack_bar.open = True
-                await event.page.update_async()
-                await event.control.focus_async()
+        # Manual launching
+        game_group = QGroupBox("Game Launcher")
+        game_layout = QVBoxLayout(game_group)
 
-    def build(self):
-        return ft.Card(
-            content=ft.Container(
-                width=600,
-                margin=ft.margin.all(10),
-                content=ft.Column(
-                    controls=[
-                        ft.ListTile(
-                            title=ft.Text("Elite Dangerous"),
-                            on_long_press=launch_elite_dangerous,
-                            trailing=ft.PopupMenuButton(
-                                icon=ft.icons.MORE_VERT,
-                                items=[
-                                    ft.PopupMenuItem(
-                                        text="Steam", on_click=self.set_steam
-                                    ),
-                                    ft.PopupMenuItem(
-                                        text="Epic Games", on_click=self.set_epic_games
-                                    ),
-                                    ft.PopupMenuItem(
-                                        text="Executable", on_click=self.set_executable
-                                    ),
-                                ],
-                            ),
-                        ),
-                        self.elite_path_field,
-                        ft.Row(
-                            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-                            controls=[
-                                ft.Switch(
-                                    label="Autostart Game",
-                                    value=settings.elite_dangerous.auto_launch,
-                                    on_change=self.set_auto_launch,
-                                ),
-                                self.arguments_field,
-                            ],
-                        ),
-                    ]
-                ),
+        self.launch_button = QPushButton("Launch Elite Dangerous")
+        self.launch_button.clicked.connect(self.launch_game)
+
+        game_layout.addWidget(self.launch_button)
+
+        layout.addWidget(launch_group)
+        layout.addWidget(behavior_group)
+        layout.addWidget(game_group)
+        layout.addStretch()
+
+        self.refresh_controls()
+
+    def refresh_controls(self):
+        custom = self.config.launch_mode is LaunchMode.EXECUTABLE
+        supported = self.config.launch_mode is not LaunchMode.EPIC
+
+        self.path_field.setEnabled(custom)
+        self.browse_button.setEnabled(custom)
+        self.arguments_field.setEnabled(supported)
+        self.launch_button.setEnabled(supported)
+
+        self.path_field.setText(str(self.config.path))
+
+    def save_values(self, **values):
+        previous = self.config.model_dump()
+
+        try:
+            updated = type(self.config).model_validate(
+                {**previous, **values}
             )
+
+            settings.elite_dangerous = updated
+            write_settings_json(settings)
+            self.config = updated
+
+            return True
+
+        except (ValueError, OSError) as error:
+            settings.elite_dangerous = self.config
+
+            QMessageBox.warning(
+                self,
+                "Settings Error",
+                str(error),
+            )
+
+            return False
+
+    def change_launch_mode(self):
+        mode = self.launch_mode.currentData()
+
+        if mode is LaunchMode.STEAM:
+            path = "steam://run/359320"
+        elif mode is LaunchMode.EXECUTABLE:
+            path = ""
+        else:
+            return
+
+        if not self.save_values(launch_mode=mode, path=path):
+            self.launch_mode.blockSignals(True)
+            self.launch_mode.setCurrentIndex(
+                self.launch_mode.findData(self.config.launch_mode)
+            )
+            self.launch_mode.blockSignals(False)
+
+        self.refresh_controls()
+
+    def save_path(self):
+        if self.config.launch_mode is LaunchMode.EXECUTABLE:
+            self.save_values(path=self.path_field.text().strip())
+
+        self.path_field.setText(str(self.config.path))
+
+    def save_arguments(self):
+        self.save_values(arguments=self.arguments_field.text())
+        self.arguments_field.setText(self.config.arguments)
+
+    def save_auto_launch(self, checked):
+        if not self.save_values(auto_launch=checked):
+            self.auto_launch.blockSignals(True)
+            self.auto_launch.setChecked(self.config.auto_launch)
+            self.auto_launch.blockSignals(False)
+
+    def browse_executable(self):
+        path, _ = QFileDialog.getOpenFileName(
+            self,
+            "Select Linux Executable",
+            self.path_field.text(),
         )
+
+        if path:
+            self.path_field.setText(path)
+            self.save_path()
+
+    def launch_game(self):
+        if any_active():
+            QMessageBox.information(
+                self,
+                "Elite Dangerous",
+                "Elite Dangerous or its launcher is already running.",
+            )
+            return
+
+        try:
+            launch_elite_dangerous()
+
+        except (RuntimeError, ValueError, OSError) as error:
+            QMessageBox.warning(
+                self,
+                "Launch Error",
+                str(error),
+            )

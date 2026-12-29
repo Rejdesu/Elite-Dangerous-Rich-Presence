@@ -1,121 +1,152 @@
-import asyncio
-from functools import partial
+import sys
+from pathlib import Path
 
-import flet as ft
-from loguru import logger
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QIcon
+from PySide6.QtWidgets import (
+    QApplication,
+    QHBoxLayout,
+    QLabel,
+    QListWidget,
+    QMainWindow,
+    QStackedWidget,
+    QVBoxLayout,
+    QWidget,
+)
 
-from elite_dangerous_rich_presence.user_controls import (
-    EliteDangerousOptions,
-    GeneralOptions,
+from elite_dangerous_rich_presence import __version__
+from elite_dangerous_rich_presence.user_controls.general import GeneralOptions
+from elite_dangerous_rich_presence.user_controls.rich_presence import (
     RichPresenceOptions,
 )
-from elite_dangerous_rich_presence.util import UiMessages, cancelable
+from elite_dangerous_rich_presence.user_controls.elite_dangerous import (
+    EliteDangerousOptions,
+)
 
 
-async def close_button(event: ft.ControlEvent):
-    await event.page.window_close_async()
+class SettingsApp(QMainWindow):
+    def __init__(self):
+        super().__init__()
 
+        self.setWindowTitle("Elite Dangerous Rich Presence")
+        self.resize(900, 600)
+        self.setMinimumSize(720, 480)
 
-async def minimize_button(event: ft.ControlEvent):
-    event.page.window_minimized = True
-    await event.page.update_async()
+        icon_path = (
+            Path(__file__).resolve().parent.parent
+            / "elite-dangerous-clean.ico"
+        )
 
+        if icon_path.is_file():
+            self.setWindowIcon(QIcon(str(icon_path)))
 
-async def menu(messages: asyncio.Queue, page: ft.Page):
-    page.title = "Elite Dangerous Rich Presence"
-    page.window_title_bar_hidden = True
-    page.window_frameless = True
+        self.build_interface()
 
-    page.window_width = 640
-    page.window_min_width = 640
-    page.window_max_width = 640
+    def build_interface(self):
+        central = QWidget()
+        self.setCentralWidget(central)
 
-    page.window_height = 850
-    page.window_min_height = 850
-    page.window_max_height = 850
+        layout = QHBoxLayout(central)
+        layout.setContentsMargins(12, 12, 12, 12)
+        layout.setSpacing(16)
 
-    await page.window_center_async()
+        # Sidebar
+        sidebar = QWidget()
+        sidebar.setFixedWidth(180)
 
-    page.appbar = ft.Card(
-        elevation=1.5,
-        content=ft.Container(
-            width=620,
-            content=ft.WindowDragArea(
-                content=ft.Row(
-                    controls=[
-                        ft.Container(
-                            content=ft.Text(
-                                "Elite Dangerous Rich Presence",
-                                expand=True,
-                                style=ft.TextThemeStyle.TITLE_MEDIUM,
-                            ),
-                            margin=ft.margin.all(10),
-                            expand=True,
-                        ),
-                        ft.IconButton(
-                            icon=ft.icons.MINIMIZE,
-                            on_click=minimize_button,
-                        ),
-                        ft.IconButton(
-                            icon=ft.icons.CLOSE,
-                            on_click=close_button,
-                        ),
-                    ],
-                )
-            ),
-        ),
-    )
+        sidebar_layout = QVBoxLayout(sidebar)
+        sidebar_layout.setContentsMargins(0, 0, 0, 0)
 
-    await page.add_async(
-        GeneralOptions(),
-        RichPresenceOptions(),
-        EliteDangerousOptions(),
-    )
+        title = QLabel("EDRP")
+        font = title.font()
+        font.setPointSize(22)
+        font.setBold(True)
+        title.setFont(font)
 
-    @cancelable
-    async def clock():
-        while True:
-            msg: UiMessages = await messages.get()  # type: ignore[annotation-unchecked]
-            if msg == UiMessages.RESTORE:
-                page.window_minimized = False
-                await page.update_async()
-                await page.window_to_front_async()
-            elif msg == UiMessages.EXIT:
-                logger.debug("Closing Settings App")
-                await page.window_close_async()
+        subtitle = QLabel("Elite Dangerous\nRich Presence")
 
-    clock_task = asyncio.create_task(clock(), name="clock")
+        self.navigation = QListWidget()
+        self.navigation.setSpacing(4)
 
-    async def window_event_handler(event: ft.ControlEvent):
-        if event.data == "close":
-            clock_task.cancel()
-            await page.window_destroy_async()
+        self.navigation.addItems([
+            "Overview",
+            "General",
+            "Rich Presence",
+            "Elite Dangerous",
+            "Profiles",
+            "About",
+        ])
 
-    page.window_prevent_close = True
-    page.on_window_event = window_event_handler
+        version = QLabel(f"Version {__version__}")
 
-    await page.update_async()
+        sidebar_layout.addWidget(title)
+        sidebar_layout.addWidget(subtitle)
+        sidebar_layout.addSpacing(16)
+        sidebar_layout.addWidget(self.navigation, 1)
+        sidebar_layout.addWidget(version)
 
+        # Main content
+        self.pages = QStackedWidget()
 
-class SettingsApp:
-    task: asyncio.Task | None = None
-    queue: asyncio.Queue = asyncio.Queue()
-    open_flag = False
+        self.add_page(
+            "Overview",
+            "Application status and Rich Presence preview.",
+        )
 
-    def open_settings_callback(self):
-        self.open_flag = True
+        self.pages.addWidget(GeneralOptions())
+        self.pages.addWidget(RichPresenceOptions())
+        self.pages.addWidget(EliteDangerousOptions())
 
-    async def launch_settings_app(self):
-        logger.debug("Launching Settings App")
-        if not self.task or self.task.done():
-            settings_app_main = partial(menu, self.queue)
-            self.task = asyncio.create_task(
-                ft.app_async(settings_app_main),
-                name="Settings App",
-            )
-        else:
-            await self.queue.put(UiMessages.RESTORE)
+        self.add_page(
+            "Profiles",
+            "Manage, import and export configuration profiles.",
+        )
+
+        self.add_page(
+            "About",
+            "Elite Dangerous Rich Presence for Linux.\n\n"
+            "Original project by VeeLume.\n"
+            "Licensed under the MIT License.",
+        )
+
+        self.navigation.currentRowChanged.connect(
+            self.pages.setCurrentIndex
+        )
+
+        layout.addWidget(sidebar)
+        layout.addWidget(self.pages, 1)
+
+        self.navigation.setCurrentRow(0)
+
+        self.statusBar().showMessage("Interface preview")
+
+    def add_page(self, title: str, description: str):
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        layout.setContentsMargins(16, 8, 16, 16)
+
+        heading = QLabel(title)
+        font = heading.font()
+        font.setPointSize(20)
+        font.setBold(True)
+        heading.setFont(font)
+
+        text = QLabel(description)
+        text.setWordWrap(True)
+        text.setAlignment(Qt.AlignmentFlag.AlignTop)
+
+        layout.addWidget(heading)
+        layout.addWidget(text)
+        layout.addStretch()
+
+        self.pages.addWidget(page)
 
 
 if __name__ == "__main__":
-    ft.app(target=partial(menu, asyncio.Queue()))
+    app = QApplication(sys.argv)
+    app.setApplicationName("Elite Dangerous Rich Presence")
+
+    window = SettingsApp()
+    window.show()
+
+    sys.exit(app.exec())

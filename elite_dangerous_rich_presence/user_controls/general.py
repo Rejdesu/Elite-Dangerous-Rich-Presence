@@ -1,171 +1,175 @@
-from typing import Any
-
-import flet as ft
-from flet_core.types import (
-    AnimationValue,
-    ClipBehavior,
-    OffsetValue,
-    ResponsiveNumber,
-    RotateValue,
-    ScaleValue,
+from PySide6.QtWidgets import (
+    QCheckBox,
+    QComboBox,
+    QFileDialog,
+    QFormLayout,
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QMessageBox,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
 )
 
+from elite_dangerous_rich_presence.linux_paths import find_journal_path
 from elite_dangerous_rich_presence.settings_config import (
-    DEFAULT_JOURNAL_PATH,
-    save_afterwards,
     settings,
+    write_settings_json,
 )
 
 
-class GeneralOptions(ft.UserControl):
-    def __init__(
-        self,
-        controls: list[ft.Control] | None = None,
-        ref: ft.Ref | None = None,
-        width: ft.OptionalNumber = None,
-        height: ft.OptionalNumber = None,
-        left: ft.OptionalNumber = None,
-        top: ft.OptionalNumber = None,
-        right: ft.OptionalNumber = None,
-        bottom: ft.OptionalNumber = None,
-        expand: None | bool | int = None,
-        col: ResponsiveNumber | None = None,
-        opacity: ft.OptionalNumber = None,
-        rotate: RotateValue = None,
-        scale: ScaleValue = None,
-        offset: OffsetValue = None,
-        aspect_ratio: ft.OptionalNumber = None,
-        animate_opacity: AnimationValue = None,
-        animate_size: AnimationValue = None,
-        animate_position: AnimationValue = None,
-        animate_rotation: AnimationValue = None,
-        animate_scale: AnimationValue = None,
-        animate_offset: AnimationValue = None,
-        on_animation_end=None,
-        visible: bool | None = None,
-        disabled: bool | None = None,
-        data: Any = None,
-        clip_behavior: ClipBehavior | None = None,
-    ):
-        super().__init__(
-            controls,
-            ref,
-            width,
-            height,
-            left,
-            top,
-            right,
-            bottom,
-            expand,
-            col,
-            opacity,
-            rotate,
-            scale,
-            offset,
-            aspect_ratio,
-            animate_opacity,
-            animate_size,
-            animate_position,
-            animate_rotation,
-            animate_scale,
-            animate_offset,
-            on_animation_end,
-            visible,
-            disabled,
-            data,
-            clip_behavior,
+class GeneralOptions(QWidget):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+
+        self.build_interface()
+
+    def build_interface(self):
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(16)
+
+        # Application behavior
+        behavior_group = QGroupBox("Application Behavior")
+        behavior_layout = QVBoxLayout(behavior_group)
+
+        options = (
+            ("Start minimized to tray", "auto_tray"),
+            ("Close with game", "auto_close"),
+            ("Check for updates", "check_updates"),
         )
 
-        self.journal_path = ft.TextField(
-            label="Journal Path",
-            value=settings.general.journal_path,
-            on_blur=self.validate_journal_path,
-            on_submit=self.validate_journal_path,
-        )
-
-    @save_afterwards
-    async def reset_journal_path(self, event: ft.ControlEvent):
-        self.journal_path.value = DEFAULT_JOURNAL_PATH
-        await self.journal_path.update_async()
-
-    @save_afterwards
-    async def validate_journal_path(self, event: ft.ControlEvent):
-        try:
-            settings.general.journal_path = event.control.value
-        except ValueError as exc:
-            event.page.snack_bar = ft.SnackBar(content=ft.Text(exc.errors()[0]["msg"]))  # type: ignore[attr-defined]
-            event.page.snack_bar.open = True
-            await event.page.update_async()
-            await event.control.focus_async()
-
-    @save_afterwards
-    async def set_autotray(self, event: ft.ControlEvent):
-        settings.general.auto_tray = event.control.value
-
-    @save_afterwards
-    async def set_autoclose(self, event: ft.ControlEvent):
-        settings.general.auto_close = event.control.value
-
-    @save_afterwards
-    async def set_check_updates(self, event: ft.ControlEvent):
-        settings.general.check_updates = event.control.value
-
-    @save_afterwards
-    async def set_loglevel(self, event: ft.ControlEvent):
-        settings.general.log_level = event.control.value
-
-    def build(self):
-        return ft.Card(
-            content=ft.Container(
-                width=600,
-                margin=ft.margin.all(10),
-                content=ft.Column(
-                    [
-                        ft.ListTile(
-                            title=ft.Text("General"),
-                            trailing=ft.PopupMenuButton(
-                                icon=ft.icons.MORE_VERT,
-                                items=[
-                                    ft.PopupMenuItem(
-                                        text="Reset Journal Path",
-                                        on_click=self.reset_journal_path,
-                                    ),
-                                ],
-                            ),
-                        ),
-                        ft.Row(
-                            alignment=ft.MainAxisAlignment.SPACE_AROUND,
-                            controls=[
-                                ft.Switch(
-                                    label="Start to Tray",
-                                    value=settings.general.auto_tray,
-                                    on_change=self.set_autotray,
-                                ),
-                                ft.Switch(
-                                    label="Close with Game",
-                                    value=settings.general.auto_close,
-                                    on_change=self.set_autoclose,
-                                ),
-                                ft.Switch(
-                                    label="Check for Updates",
-                                    value=settings.general.check_updates,
-                                    on_change=self.set_check_updates,
-                                ),
-                            ],
-                        ),
-                        self.journal_path,
-                        ft.Dropdown(
-                            label="Logging Level",
-                            options=[
-                                ft.dropdown.Option("Debug"),
-                                ft.dropdown.Option("Info"),
-                                ft.dropdown.Option("Warning"),
-                                ft.dropdown.Option("Error"),
-                            ],
-                            value=settings.general.log_level,
-                            on_change=self.set_loglevel,
-                        ),
-                    ]
-                ),
+        for label, attribute in options:
+            checkbox = QCheckBox(label)
+            checkbox.setChecked(
+                getattr(settings.general, attribute)
             )
+
+            checkbox.toggled.connect(
+                lambda checked, key=attribute:
+                self.set_value(key, checked)
+            )
+
+            behavior_layout.addWidget(checkbox)
+
+        # Journal directory
+        journal_group = QGroupBox("Journal Directory")
+        journal_layout = QVBoxLayout(journal_group)
+
+        description = QLabel(
+            "The directory containing Elite Dangerous journal files."
         )
+        description.setWordWrap(True)
+
+        self.journal_path = QLineEdit()
+        self.journal_path.setPlaceholderText(
+            "Enter a journal directory"
+        )
+        self.journal_path.setText(
+            str(settings.general.journal_path or "")
+        )
+        self.journal_path.editingFinished.connect(
+            self.validate_journal_path
+        )
+
+        browse_button = QPushButton("Browse...")
+        browse_button.clicked.connect(self.browse_journal_path)
+
+        reset_button = QPushButton("Auto-detect")
+        reset_button.clicked.connect(self.reset_journal_path)
+
+        path_layout = QHBoxLayout()
+        path_layout.addWidget(self.journal_path, 1)
+        path_layout.addWidget(browse_button)
+
+        journal_layout.addWidget(description)
+        journal_layout.addLayout(path_layout)
+        journal_layout.addWidget(reset_button)
+
+        # Logging
+        logging_group = QGroupBox("Logging")
+        logging_layout = QFormLayout(logging_group)
+
+        log_level = QComboBox()
+        log_level.addItems([
+            "Debug",
+            "Info",
+            "Warning",
+            "Error",
+        ])
+        log_level.setCurrentText(settings.general.log_level)
+
+        log_level.currentTextChanged.connect(
+            lambda value: self.set_value("log_level", value)
+        )
+
+        logging_layout.addRow("Logging level:", log_level)
+
+        layout.addWidget(behavior_group)
+        layout.addWidget(journal_group)
+        layout.addWidget(logging_group)
+        layout.addStretch()
+
+    def set_value(self, attribute, value):
+        previous = getattr(settings.general, attribute)
+
+        try:
+            setattr(settings.general, attribute, value)
+            write_settings_json(settings)
+
+        except (ValueError, OSError) as error:
+            setattr(settings.general, attribute, previous)
+
+            QMessageBox.warning(
+                self,
+                "Settings Error",
+                str(error),
+            )
+
+    def validate_journal_path(self):
+        previous = settings.general.journal_path
+        value = self.journal_path.text().strip()
+
+        try:
+            settings.general.journal_path = value or None
+            write_settings_json(settings)
+
+        except (ValueError, OSError) as error:
+            settings.general.journal_path = previous
+
+            QMessageBox.warning(
+                self,
+                "Invalid Journal Directory",
+                str(error),
+            )
+
+        self.journal_path.setText(
+            str(settings.general.journal_path or "")
+        )
+
+    def browse_journal_path(self):
+        directory = QFileDialog.getExistingDirectory(
+            self,
+            "Select Journal Directory",
+            self.journal_path.text(),
+        )
+
+        if directory:
+            self.journal_path.setText(directory)
+            self.validate_journal_path()
+
+    def reset_journal_path(self):
+        directory = find_journal_path()
+
+        if directory is None:
+            QMessageBox.warning(
+                self,
+                "Journal Directory Not Found",
+                "Automatic journal discovery was unsuccessful.",
+            )
+            return
+
+        self.journal_path.setText(str(directory))
+        self.validate_journal_path()

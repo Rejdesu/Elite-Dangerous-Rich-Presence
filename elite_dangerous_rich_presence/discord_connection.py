@@ -6,7 +6,7 @@ from pypresence import AioPresence
 from elite_dangerous_rich_presence.app_state import AppState
 
 
-DISCORD_CLIENT_ID = "535809971867222036"
+DISCORD_CLIENT_ID = "363413225578037248"
 RECONNECT_INTERVAL = 5
 REQUEST_TIMEOUT = 10
 

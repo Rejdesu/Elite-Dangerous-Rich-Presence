@@ -9,6 +9,12 @@ from elite_dangerous_rich_presence.settings_config import settings
 from elite_dangerous_rich_presence.util import iso_to_unix
 
 
+ASSET_BASE_URL = (
+    "https://raw.githubusercontent.com/"
+    "Rejdesu/Elite-Dangerous-Rich-Presence/linux-port/assets"
+)
+
+DEFAULT_IMAGE = f"{ASSET_BASE_URL}/logo_large.png"
 VESSELS_FILE = Path(__file__).with_name("vessels.json")
 
 try:
@@ -29,6 +35,37 @@ except (OSError, ValueError, KeyError, TypeError) as error:
     SRVS = {}
 
 VESSELS = SHIPS | SUITS | SRVS
+
+
+def get_vessel_name(identifier: str | None) -> str | None:
+    """Return the display name of a known vessel."""
+    if not identifier:
+        return None
+
+    vessel = VESSELS.get(identifier.lower())
+
+    if vessel is None:
+        return None
+
+    return vessel.get("name")
+
+
+def get_vessel_image(identifier: str | None) -> str:
+    """Return a hosted vessel image or the default logo."""
+    if not identifier:
+        return DEFAULT_IMAGE
+
+    vessel = VESSELS.get(identifier.lower())
+
+    if vessel is None:
+        return DEFAULT_IMAGE
+
+    image = vessel.get("image")
+
+    if not image:
+        return DEFAULT_IMAGE
+
+    return f"{ASSET_BASE_URL}/ships/{image}"
 
 
 class Status(Enum):
@@ -121,8 +158,10 @@ class EventProcessor:
                 "Ship": ship,
                 "GameMode": gamemode,
             }:
-                if ship.lower() in SRVS:
-                    self.srv = ship.lower()
+                ship = ship.lower()
+
+                if ship in SRVS:
+                    self.srv = ship
                 else:
                     self.ship = ship
 
@@ -177,7 +216,7 @@ class EventProcessor:
                 "event": "Loadout",
                 "Ship": ship,
             }:
-                self.ship = ship
+                self.ship = ship.lower()
 
             # Docked
             case {
@@ -282,7 +321,7 @@ class EventProcessor:
                 "SRVType": srv,
             }:
                 self.status = Status.SRV
-                self.srv = srv
+                self.srv = srv.lower()
 
             case {
                 "event": "Embark",
@@ -293,7 +332,7 @@ class EventProcessor:
 
             # On foot
             case {"event": "SuitLoadout", "SuitName": suit}:
-                self.ship = suit
+                self.ship = suit.lower()
 
             # On foot - Station
             case {
@@ -368,7 +407,7 @@ class EventProcessor:
         details: str | None = None
         start: str | None = None
         large_text: list[str] = []
-        large_image = "elite-dangerous-logo-2018"
+        large_image = DEFAULT_IMAGE
 
         conf = settings.rich_presence
 
@@ -382,9 +421,10 @@ class EventProcessor:
             large_text.append(f"CMDR {self.cmdr}")
 
         vessel = self.srv if self.status is Status.SRV else self.ship
+        vessel_name = get_vessel_name(vessel)
 
-        if conf.ship_text and vessel in VESSELS:
-            large_text.append(VESSELS[vessel])
+        if conf.ship_text and vessel_name:
+            large_text.append(vessel_name)
 
         if conf.power and self.power:
             large_text.append(self.power)
@@ -408,14 +448,14 @@ class EventProcessor:
                 case Status.LANDED:
                     details += " - Landed"
                 case Status.SRV:
-                    details += f" - {SRVS.get(self.srv, 'SRV')}"
+                    details += f" - {vessel_name or 'SRV'}"
                 case Status.ON_FOOT_STATION:
                     details += " - On Station"
                 case Status.ON_FOOT_PLANET:
                     details += " - On Planet"
 
-        if conf.ship_icon and self.ship:
-            large_image = self.ship
+        if conf.ship_icon:
+            large_image = get_vessel_image(vessel)
 
         return {
             "state": " | ".join(state) or None,

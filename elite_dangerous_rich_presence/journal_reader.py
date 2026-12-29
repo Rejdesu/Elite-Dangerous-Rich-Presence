@@ -10,7 +10,6 @@ from loguru import logger
 from elite_dangerous_rich_presence.linux_processes import (
     launcher_active,
     game_active,
-    any_active,
     get_creation_time,
 )
 from elite_dangerous_rich_presence.settings_config import settings
@@ -38,6 +37,7 @@ class JournalReader:
     def __init__(self, queue: asyncio.Queue) -> None:
         self.queue = queue
         self.file: JournalFile | None = None
+        self.continuation = False
 
     @staticmethod
     def parse_journal(entry: Path) -> JournalFile | None:
@@ -56,17 +56,23 @@ class JournalReader:
             with entry.open(encoding="utf-8") as journal:
                 header = json.loads(journal.readline())
 
+            if header.get("event") != "Fileheader":
+                return None
+
             timestamp = datetime.fromisoformat(
                 header["timestamp"].replace("Z", "+00:00")
             )
 
+            if timestamp.tzinfo is None:
+                return None
+
             return JournalFile(entry, timestamp, int(part))
 
-        except (OSError, ValueError, KeyError, TypeError):
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
             return None
 
     async def get_journal_file(self) -> bool:
-        """Locate the latest journal belonging to the running game."""
+        """Locate the next journal belonging to the running game."""
         creation_time = get_creation_time()
 
         while game_active():
@@ -103,7 +109,7 @@ class JournalReader:
                 candidates.append(journal)
 
             if candidates:
-                self.file = max(
+                self.file = min(
                     candidates,
                     key=lambda journal: (
                         journal.timestamp,
@@ -149,6 +155,15 @@ class JournalReader:
                     if not isinstance(event, dict) or "event" not in event:
                         continue
 
+                    if (
+                        self.continuation
+                        and event["event"] == "Fileheader"
+                    ):
+                        logger.debug(
+                            "Continuation header skipped"
+                        )
+                        continue
+
                     await self.queue.put(event)
 
                     if event["event"] in {"Shutdown", "Continued"}:
@@ -158,6 +173,15 @@ class JournalReader:
             logger.error("Unable to read journal: {}", error)
             return "ReadError"
 
+    async def emit_shutdown(self):
+        """Clear activity when no normal shutdown event is available."""
+        await self.queue.put(
+            {
+                "event": "Shutdown",
+                "timestamp": now_as_iso(),
+            }
+        )
+
     @cancelable
     async def watch(self):
         logger.debug("Waiting for Elite or Launcher")
@@ -165,7 +189,10 @@ class JournalReader:
         while True:
             if game_active():
                 logger.debug("Elite open")
+
                 self.file = None
+                self.continuation = False
+                shutdown_received = False
 
                 while game_active():
                     if not await self.get_journal_file():
@@ -174,17 +201,16 @@ class JournalReader:
                     result = await self.read()
 
                     if result == "Continued":
+                        self.continuation = True
                         continue
 
-                    if result != "Shutdown":
-                        await self.queue.put(
-                            {
-                                "event": "Shutdown",
-                                "timestamp": now_as_iso(),
-                            }
-                        )
+                    if result == "Shutdown":
+                        shutdown_received = True
 
                     break
+
+                if not shutdown_received:
+                    await self.emit_shutdown()
 
                 await self.queue.join()
 

@@ -2,12 +2,20 @@ import asyncio
 import sys
 
 from loguru import logger
+
+from elite_dangerous_rich_presence.app_logging import (
+    configure_bootstrap_logging,
+    configure_logging,
+    shutdown_logging,
+)
+
+configure_bootstrap_logging()
+
 from PySide6.QtWidgets import QApplication
 from qasync import QEventLoop
 
 from elite_dangerous_rich_presence import __version__
 from elite_dangerous_rich_presence.activity_tracking import ActivityTracker
-from elite_dangerous_rich_presence.app_logging import configure_logging
 from elite_dangerous_rich_presence.app_state import AppState
 from elite_dangerous_rich_presence.discord_connection import DiscordConnection
 from elite_dangerous_rich_presence.event_processor import EventProcessor
@@ -243,7 +251,7 @@ def main():
         logger.info("Application stopped")
 
     finally:
-        logger.remove()
+        shutdown_logging()
 
 
 if __name__ == "__main__":

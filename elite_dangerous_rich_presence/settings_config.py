@@ -12,53 +12,43 @@ from pydantic_settings import (
 )
 
 from elite_dangerous_rich_presence.util import LaunchMode
+from elite_dangerous_rich_presence.linux_paths import find_journal_path
 
 SETTINGS_FILE = Path("settings.json")
-DEFAULT_JOURNAL_PATH = Path(
-    os.environ["USERPROFILE"],
-    "Saved Games",
-    "Frontier Developments",
-    "Elite Dangerous",
-)
+DEFAULT_JOURNAL_PATH = find_journal_path()
 
 
 def write_settings_json(settings: BaseSettings) -> None:
     SETTINGS_FILE.write_text(
-        settings.model_dump_json(), encoding=settings.model_config["env_file_encoding"]
+        settings.model_dump_json(),
+        encoding=settings.model_config["env_file_encoding"],
     )
-
-
-# def read_settings_json(settings: BaseSettings) -> dict[str, Any]:
-#     encoding = settings.__config__.env_file_encoding
-#     if SETTINGS_FILE.is_file():
-#         return json.loads(Path("settings.json").read_text(encoding))
-#     return dict()
 
 
 class GeneralSettings(BaseModel):
     auto_tray: bool = False
     auto_close: bool = False
     check_updates: bool = True
-    journal_path: Path = DEFAULT_JOURNAL_PATH
+    journal_path: Path | None = DEFAULT_JOURNAL_PATH
     log_level: str = "Info"
 
     @validator("journal_path")
-    def path_exists(cls, v: str | Path) -> Path:
-        if v == DEFAULT_JOURNAL_PATH:
-            Path(v).mkdir(parents=True, exist_ok=True)
-        path = Path(os.path.expandvars(v))
+    def path_exists(cls, v: str | Path | None) -> Path | None:
+        if v is None:
+            return None
+
+        path = Path(os.path.expandvars(v)).expanduser()
+
         if not path.exists():
-            raise ValueError("Journal Path: Path does not exists")
+            raise ValueError("Journal Path: Path does not exist")
         if not path.is_dir():
             raise ValueError("Journal Path: Path is not a directory")
+
         return path
 
     model_config = ConfigDict(
         validate_assignment=True,
     )
-
-    # class Config:
-    #     validate_assignment = True
 
 
 class RichPrensenceSettings(BaseModel):
@@ -83,11 +73,14 @@ class EliteDangerousSettings(BaseModel):
     def path_valid(cls, v: str | Path, values) -> str | Path:
         if v == "" or values.get("launch_mode") is not LaunchMode.EXECUTABLE:
             return v
-        path = Path(os.path.expandvars(v))
+
+        path = Path(os.path.expandvars(v)).expanduser()
+
         if not path.exists():
-            raise ValueError("Elite Dangerous Path: Path does not exists")
+            raise ValueError("Elite Dangerous Path: Path does not exist")
         if not path.is_file():
             raise ValueError("Elite Dangerous Path: Path is not a valid file")
+
         return path
 
     @validator("launch_mode", pre=True)
@@ -99,9 +92,6 @@ class EliteDangerousSettings(BaseModel):
     model_config = ConfigDict(
         validate_assignment=True,
     )
-
-    # class Config:
-    #     validate_assignment = True
 
 
 class Settings(BaseSettings):
@@ -130,18 +120,6 @@ class Settings(BaseSettings):
             dotenv_settings,
             file_secret_settings,
         )
-
-    # class Config:
-    #     env_file_encoding = "utf-8"
-
-    #     @classmethod
-    #     def customise_sources(cls, init_settings, env_settings, file_secret_settings):
-    #         return (
-    #             init_settings,
-    #             env_settings,
-    #             file_secret_settings,
-    #             read_settings_json,
-    #         )
 
 
 settings = Settings()

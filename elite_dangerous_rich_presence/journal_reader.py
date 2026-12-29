@@ -1,52 +1,20 @@
 import asyncio
 import json
-import msvcrt
-import os
 import re
-import time
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-import win32api
-import win32file
-import win32gui
-import win32process
 from loguru import logger
 
+from elite_dangerous_rich_presence.linux_processes import (
+    launcher_active,
+    game_active,
+    any_active,
+    get_creation_time,
+)
 from elite_dangerous_rich_presence.settings_config import settings
 from elite_dangerous_rich_presence.util import cancelable, now_as_iso
-
-
-def launcher_active():
-    return bool(
-        win32gui.FindWindow(None, "Elite Dangerous Launcher")
-        or win32gui.FindWindow(None, "elite-launcher")
-        or win32gui.FindWindow(None, "elite launcher")
-    )
-
-
-def game_active():
-    return bool(win32gui.FindWindow(None, "Elite - Dangerous (CLIENT)"))
-
-
-def any_active():
-    return launcher_active() or game_active()
-
-
-def get_creation_time():
-    logger.debug("Getting creation time of Elite Game")
-    try:
-        hwnd = win32gui.FindWindow(None, "Elite - Dangerous (CLIENT)")
-        _, process_id = win32process.GetWindowThreadProcessId(hwnd)
-        process_handle = win32api.OpenProcess(0x1000, False, process_id)
-        process_times = win32process.GetProcessTimes(process_handle)
-    except Exception as e:
-        logger.error("Error getting process times: {error}", error=e)
-        return datetime(1, 1, 1, 1, 1, 1, tzinfo=local_timezone())
-
-    logger.debug("Creation time of Elite Game: {time}", time=process_times)
-    return process_times["CreationTime"]
 
 
 def now_with_timezone():
@@ -65,100 +33,186 @@ class JournalFile:
 
 
 class JournalReader:
-    file = JournalFile(
-        Path("."), datetime(1, 1, 1, 1, 1, 1, tzinfo=local_timezone()), 0
-    )
     queue: asyncio.Queue
 
     def __init__(self, queue: asyncio.Queue) -> None:
         self.queue = queue
+        self.file: JournalFile | None = None
 
-    async def get_journal_file(self):
-        while True:
-            for entry in settings.general.journal_path.glob("*Journal*.log"):
+    @staticmethod
+    def parse_journal(entry: Path) -> JournalFile | None:
+        """Read journal metadata from its filename and header."""
+        match = re.fullmatch(
+            r"Journal\.(\d{4}-\d{2}-\d{2}T\d{6}|\d{12})\.(\d+)\.log",
+            entry.name,
+        )
+
+        if match is None:
+            return None
+
+        _, part = match.groups()
+
+        try:
+            with entry.open(encoding="utf-8") as journal:
+                header = json.loads(journal.readline())
+
+            timestamp = datetime.fromisoformat(
+                header["timestamp"].replace("Z", "+00:00")
+            )
+
+            return JournalFile(entry, timestamp, int(part))
+
+        except (OSError, ValueError, KeyError, TypeError):
+            return None
+
+    async def get_journal_file(self) -> bool:
+        """Locate the latest journal belonging to the running game."""
+        creation_time = get_creation_time()
+
+        while game_active():
+            journal_path = settings.general.journal_path
+
+            if journal_path is None or not journal_path.is_dir():
+                await asyncio.sleep(2)
+                continue
+
+            candidates = []
+
+            for entry in journal_path.glob("Journal.*.log"):
                 if not entry.is_file():
                     continue
-                logger.debug("Found Entry: {entry}", entry=entry)
 
-                if (
-                    # New Format: Journal.YYYY-MM-DDThhmmss.part.log
-                    match := re.search(r"(\d{4}-\d{2}-\d{2}T\d{6}).(\d{2})", entry.name)
-                    # Old Format: Journal.YYMMDDhhmmss.part.log
-                ) or (
-                    match := re.search(r"(\d{2}\d{2}\d{2}\d{6}).(\d{2})", entry.name)
-                ):
-                    timestamp, part = match.groups()
-                    timestamp += time.strftime("%z")
+                journal = self.parse_journal(entry)
 
-                    if "T" in timestamp:
-                        timestamp = datetime.strptime(timestamp, "%Y-%m-%dT%H%M%S%z")
-                    else:
-                        timestamp = datetime.strptime(timestamp, "%y%m%d%H%M%S%z")
-                    logger.debug(
-                        "Found Date: {date}, Part: {part}", date=timestamp, part=part
-                    )
+                if journal is None:
+                    continue
 
-                    if timestamp > self.file.timestamp and entry != self.file.path:
-                        self.file = JournalFile(entry, timestamp, part)
+                if journal.timestamp < creation_time - timedelta(seconds=2):
+                    continue
 
-            if self.file.timestamp < get_creation_time():
-                logger.debug("Files are older than launcher timestamp, ignoring file")
-                await asyncio.sleep(10)
-            else:
-                return
+                if self.file is not None:
+                    if journal.path == self.file.path:
+                        continue
 
-    async def read(self):
-        handle = win32file.CreateFile(
-            str(self.file.path),
-            win32file.GENERIC_READ,
-            win32file.FILE_SHARE_DELETE
-            | win32file.FILE_SHARE_READ
-            | win32file.FILE_SHARE_WRITE,
-            None,
-            win32file.OPEN_EXISTING,
-            0,
-            None,
-        )
-        detached_handle = handle.Detach()
-        file_descriptor = msvcrt.open_osfhandle(detached_handle, os.O_RDONLY)
+                    if (journal.timestamp, journal.part) <= (
+                        self.file.timestamp,
+                        self.file.part,
+                    ):
+                        continue
 
-        logger.debug("Reading {file}", file=self.file.path)
-        with open(file_descriptor, encoding="utf-8") as journal:
-            while True:
-                if line := journal.readline():
-                    event = json.loads(line)
+                candidates.append(journal)
+
+            if candidates:
+                self.file = max(
+                    candidates,
+                    key=lambda journal: (
+                        journal.timestamp,
+                        journal.part,
+                    ),
+                )
+
+                logger.debug("Selected journal: {}", self.file.path)
+                return True
+
+            await asyncio.sleep(1)
+
+        return False
+
+    async def read(self) -> str:
+        """Read journal events while Elite Dangerous is running."""
+        if self.file is None:
+            return "Unavailable"
+
+        logger.debug("Reading {}", self.file.path)
+
+        try:
+            with self.file.path.open(encoding="utf-8") as journal:
+                while True:
+                    position = journal.tell()
+                    line = journal.readline()
+
+                    if not line or not line.endswith("\n"):
+                        journal.seek(position)
+
+                        if not game_active():
+                            return "GameClosed"
+
+                        await asyncio.sleep(0.1)
+                        continue
+
+                    try:
+                        event = json.loads(line)
+                    except json.JSONDecodeError:
+                        logger.warning("Skipping malformed journal event")
+                        continue
+
+                    if not isinstance(event, dict) or "event" not in event:
+                        continue
+
                     await self.queue.put(event)
-                    if event["event"] == "Shutdown" or event["event"] == "Continued":
-                        return
-                else:
-                    await asyncio.sleep(0.1)
+
+                    if event["event"] in {"Shutdown", "Continued"}:
+                        return event["event"]
+
+        except OSError as error:
+            logger.error("Unable to read journal: {}", error)
+            return "ReadError"
 
     @cancelable
     async def watch(self):
         logger.debug("Waiting for Elite or Launcher")
+
         while True:
             if game_active():
                 logger.debug("Elite open")
-                await self.get_journal_file()
-                await self.read()
+                self.file = None
+
+                while game_active():
+                    if not await self.get_journal_file():
+                        break
+
+                    result = await self.read()
+
+                    if result == "Continued":
+                        continue
+
+                    if result != "Shutdown":
+                        await self.queue.put(
+                            {
+                                "event": "Shutdown",
+                                "timestamp": now_as_iso(),
+                            }
+                        )
+
+                    break
+
                 await self.queue.join()
+
                 while game_active():
                     await asyncio.sleep(1)
+
             elif launcher_active():
-                logger.debug("Launcher open, waiting for Elite or Launcher close")
-                await self.queue.put({"event": "Launcher", "timestamp": now_as_iso()})
+                logger.debug("Launcher open")
+
+                await self.queue.put(
+                    {
+                        "event": "Launcher",
+                        "timestamp": now_as_iso(),
+                    }
+                )
+
                 while not game_active() and launcher_active():
                     await asyncio.sleep(1)
 
-                if launcher_active():
-                    logger.debug("Elite open")
-                else:
+                if not game_active():
                     logger.debug("Launcher closed")
+
                     await self.queue.put(
                         {
                             "event": "LauncherClosed",
                             "timestamp": now_as_iso(),
                         }
                     )
+
             else:
                 await asyncio.sleep(1)

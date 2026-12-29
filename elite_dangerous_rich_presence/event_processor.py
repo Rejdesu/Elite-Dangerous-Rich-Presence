@@ -1,22 +1,29 @@
+import json
 from enum import Enum, auto
+from pathlib import Path
 from typing import Any
 
-import httpx
 from loguru import logger
 
-from elite_dangerous_rich_presence import VESSELS_URL
 from elite_dangerous_rich_presence.settings_config import settings
 from elite_dangerous_rich_presence.util import iso_to_unix
 
+
+VESSELS_FILE = Path(__file__).with_name("vessels.json")
+
 try:
-    response = httpx.get(VESSELS_URL)
-    response.raise_for_status()
-    data = response.json()
+    with VESSELS_FILE.open(encoding="utf-8") as file:
+        data = json.load(file)
+
     SHIPS = data["SHIPS"]
     SUITS = data["SUITS"]
     SRVS = data["SRVS"]
-except httpx.HTTPError as e:
-    logger.error(f"Failed to load vessels data: {e}")
+
+    logger.debug("Loaded local vessel data")
+
+except (OSError, ValueError, KeyError, TypeError) as error:
+    logger.error("Failed to load vessel data: {}", error)
+
     SHIPS = {}
     SUITS = {}
     SRVS = {}
@@ -47,8 +54,9 @@ class EventProcessor:
     ship: str | None = None
     srv: str | None = None
     multicrew_mode: str | None = None
+    multicrew_size: int = 0
     secs_elapsed: int = 0
-    legacy = False
+    legacy: bool = False
 
     def reset_state(self):
         self.starsystem = "Launcher"
@@ -61,11 +69,12 @@ class EventProcessor:
         self.ship = None
         self.srv = None
         self.multicrew_mode = None
+        self.multicrew_size = 0
         self.legacy = False
 
     async def __call__(self, event: dict[str, Any]):
         match event:
-            # Startup & shutdown events
+            # Startup and shutdown events
 
             # First entry in journal
             case {
@@ -75,24 +84,29 @@ class EventProcessor:
                 "build": build,
             }:
                 logger.info(
-                    "Elite Dangerous - Version: {version}, Build: {build} - {timestamp} ",
+                    "Elite Dangerous - Version: {version}, "
+                    "Build: {build} - {timestamp}",
                     version=game_version,
                     build=build,
                     timestamp=timestamp,
                 )
+
+                self.reset_state()
+
                 if game_version.startswith("3.8"):
                     self.legacy = True
                     logger.debug("Legacy Mode")
 
-                self.reset_state()
                 self.status = Status.MAIN_MENU
-                self.starsystem = "Mainmenu"
+                self.starsystem = "Main Menu"
                 self.secs_elapsed = iso_to_unix(timestamp)
 
             case {"event": "Music", "MusicTrack": "MainMenu"}:
+                legacy = self.legacy
                 self.reset_state()
+                self.legacy = legacy
                 self.status = Status.MAIN_MENU
-                self.starsystem = "Mainmenu"
+                self.starsystem = "Main Menu"
 
             case (
                 {"event": "Shutdown", "timestamp": timestamp}
@@ -111,6 +125,7 @@ class EventProcessor:
                     self.srv = ship.lower()
                 else:
                     self.ship = ship
+
                 self.cmdr = cmdr
                 self.game_mode = gamemode
 
@@ -154,7 +169,8 @@ class EventProcessor:
                         self.body = f"@ {data['Body']}"
                 else:
                     self.status = Status.NORMAL_SPACE
-            # Ingame Events
+
+            # In-game events
 
             # Any time entering the ship
             case {
@@ -180,6 +196,7 @@ class EventProcessor:
                 self.status = Status.DOCKED
                 self.taxi = taxi
                 self.body = f"@ {station}"
+
                 if taxi:
                     self.ship = "adder_taxi"
 
@@ -198,7 +215,7 @@ class EventProcessor:
                 self.starsystem = starsystem
                 self.body = None
 
-            # Supercruise - Near Body
+            # Supercruise - Near body
             case {
                 "event": "ApproachBody",
                 "Body": body,
@@ -210,15 +227,20 @@ class EventProcessor:
             }:
                 self.body = None
 
-            # Normal Space
+            # Normal space
             case {"event": "Undocked"}:
                 self.status = Status.NORMAL_SPACE
 
-            case {"event": "SupercruiseExit", "Body": body, "BodyType": body_type}:
+            case {
+                "event": "SupercruiseExit",
+                "Body": body,
+                "BodyType": body_type,
+            }:
                 self.status = Status.NORMAL_SPACE
 
                 body = body.replace(self.starsystem, "")
                 self.body = body
+
                 if body_type == "Station":
                     self.body = f"@ {body}"
 
@@ -239,7 +261,7 @@ class EventProcessor:
             case {"event": "DockSRV"}:
                 self.status = Status.LANDED
                 self.srv = None
-                # Ship handeled by Loadout event
+                # Ship handled by Loadout event
 
             case {
                 "event": "Embark",
@@ -249,8 +271,10 @@ class EventProcessor:
             }:
                 self.status = Status.LANDED
                 self.taxi = taxi
+
                 if taxi:
                     self.ship = "adder_taxi"
+
             # SRV
             case {
                 "event": "LaunchSRV",
@@ -267,11 +291,11 @@ class EventProcessor:
             }:
                 self.status = Status.SRV
 
-            # OnFoot
+            # On foot
             case {"event": "SuitLoadout", "SuitName": suit}:
                 self.ship = suit
 
-            # OnFoot - Station
+            # On foot - Station
             case {
                 "event": "Disembark",
                 "OnStation": True,
@@ -288,7 +312,7 @@ class EventProcessor:
             }:
                 self.status = Status.ON_FOOT_STATION
 
-            # OnFoot - Planet
+            # On foot - Planet
             case {
                 "event": "Disembark",
                 "OnPlanet": True,
@@ -298,6 +322,7 @@ class EventProcessor:
 
                 if taxi:
                     self.taxi = False
+
                 # Ship handled by SuitLoadout
 
             case {
@@ -313,7 +338,7 @@ class EventProcessor:
             case {"event": "WingLeave"}:
                 self.multicrew_mode = None
 
-            # Multicew
+            # Multicrew
             case {"event": "EndCrewSession"} | {"event": "QuitACrew"}:
                 self.multicrew_mode = None
                 self.multicrew_size = 0
@@ -356,9 +381,10 @@ class EventProcessor:
         if conf.cmdr and self.cmdr:
             large_text.append(f"CMDR {self.cmdr}")
 
-        vessle = self.srv if self.status is Status.SRV else self.ship
-        if conf.ship_text and vessle in VESSELS:
-            large_text.append(VESSELS[vessle])
+        vessel = self.srv if self.status is Status.SRV else self.ship
+
+        if conf.ship_text and vessel in VESSELS:
+            large_text.append(VESSELS[vessel])
 
         if conf.power and self.power:
             large_text.append(self.power)
@@ -382,7 +408,7 @@ class EventProcessor:
                 case Status.LANDED:
                     details += " - Landed"
                 case Status.SRV:
-                    details += f" - {SRVS[self.srv]}"
+                    details += f" - {SRVS.get(self.srv, 'SRV')}"
                 case Status.ON_FOOT_STATION:
                     details += " - On Station"
                 case Status.ON_FOOT_PLANET:

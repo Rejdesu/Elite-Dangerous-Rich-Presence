@@ -13,6 +13,8 @@ dependencies = [
     "psutil>=6.0",
     "vdf>=3.4",
     "qasync>=0.29.1",
+    "packaging>=23.2",
+    "dbus-next>=0.2.3",
 ]
 
 [build-system]

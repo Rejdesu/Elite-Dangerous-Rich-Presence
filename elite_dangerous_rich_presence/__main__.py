@@ -19,8 +19,14 @@ from elite_dangerous_rich_presence.linux_processes import (
     game_active,
     launcher_active,
 )
+from elite_dangerous_rich_presence.native_notifications import (
+    NativeNotifications,
+)
 from elite_dangerous_rich_presence.settings_app import SettingsApp
 from elite_dangerous_rich_presence.settings_config import settings
+from elite_dangerous_rich_presence.update_notifications import (
+    check_and_notify,
+)
 
 
 async def watch_status(state: AppState, journal_task: asyncio.Task):
@@ -88,13 +94,14 @@ async def watch_presence_settings(
             )
 
 
-async def backend(state: AppState):
+async def backend(state: AppState, window: SettingsApp):
     logger.info(
         "Elite Dangerous Rich Presence - Version {}",
         __version__,
     )
 
     connection = DiscordConnection(state)
+    notifications = NativeNotifications()
 
     event_queue = asyncio.Queue()
     journal_reader = JournalReader(event_queue)
@@ -120,12 +127,17 @@ async def backend(state: AppState):
         )
     )
 
+    update_task = asyncio.create_task(
+        check_and_notify(window, notifications)
+    )
+
     tasks = (
         journal_task,
         discord_task,
         lifecycle_task,
         status_task,
         settings_task,
+        update_task,
     )
 
     try:
@@ -175,14 +187,18 @@ async def backend(state: AppState):
         for task in tasks:
             task.cancel()
 
-        results = await asyncio.gather(
-            *tasks,
-            return_exceptions=True,
-        )
+        try:
+            results = await asyncio.gather(
+                *tasks,
+                return_exceptions=True,
+            )
 
-        for result in results:
-            if isinstance(result, Exception):
-                logger.error("Backend cleanup error: {}", result)
+            for result in results:
+                if isinstance(result, Exception):
+                    logger.error("Backend cleanup error: {}", result)
+
+        finally:
+            notifications.disconnect()
 
         logger.debug("Backend stopped")
 
@@ -203,7 +219,9 @@ def main():
         window.start()
 
         with loop:
-            backend_task = loop.create_task(backend(state))
+            backend_task = loop.create_task(
+                backend(state, window)
+            )
 
             try:
                 loop.run_forever()

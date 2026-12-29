@@ -10,6 +10,7 @@ from pydantic import (
     Field,
     HttpUrl,
     TypeAdapter,
+    ValidationError,
     model_validator,
     validator,
 )
@@ -17,23 +18,45 @@ from pydantic_settings import (
     BaseSettings,
     PydanticBaseSettingsSource,
     SettingsConfigDict,
-    JsonConfigSettingsSource,
 )
 
+from elite_dangerous_rich_presence.app_paths import SETTINGS_FILE
+from elite_dangerous_rich_presence.config_storage import atomic_write
+from elite_dangerous_rich_presence.config_recovery import (
+    load_configuration,
+    backup_invalid_configuration,
+)
 from elite_dangerous_rich_presence.util import LaunchMode
 from elite_dangerous_rich_presence.linux_paths import find_journal_path
 
-SETTINGS_FILE = Path("settings.json")
+
+LEGACY_SETTINGS_FILE = Path("settings.json")
 DEFAULT_JOURNAL_PATH = find_journal_path()
 
 TimerMode = Literal["session", "activity"]
 HTTP_URL_ADAPTER = TypeAdapter(HttpUrl)
 
 
+def migrate_legacy_settings() -> None:
+    """Preserve settings from older installations."""
+    if SETTINGS_FILE.exists():
+        return
+
+    if not LEGACY_SETTINGS_FILE.is_file():
+        return
+
+    content = LEGACY_SETTINGS_FILE.read_text(encoding="utf-8")
+
+    atomic_write(SETTINGS_FILE, content)
+
+    logger.info("Migrated legacy settings to {}", SETTINGS_FILE)
+
+
 def write_settings_json(settings: BaseSettings) -> None:
-    SETTINGS_FILE.write_text(
-        settings.model_dump_json(),
-        encoding=settings.model_config["env_file_encoding"],
+    """Save settings using atomic file replacement."""
+    atomic_write(
+        SETTINGS_FILE,
+        settings.model_dump_json(indent=4) + "\n",
     )
 
 
@@ -42,7 +65,7 @@ class GeneralSettings(BaseModel):
     auto_close: bool = False
     check_updates: bool = True
     journal_path: Path | None = DEFAULT_JOURNAL_PATH
-    log_level: str = "Info"
+    log_level: Literal["Debug", "Info", "Warning", "Error"] = "Info"
 
     @validator("journal_path")
     def path_exists(cls, v: str | Path | None) -> Path | None:
@@ -182,13 +205,18 @@ class EliteDangerousSettings(BaseModel):
 
 
 class Settings(BaseSettings):
-    general: GeneralSettings = GeneralSettings()
-    rich_presence: RichPrensenceSettings = RichPrensenceSettings()
-    elite_dangerous: EliteDangerousSettings = EliteDangerousSettings()
+    general: GeneralSettings = Field(
+        default_factory=GeneralSettings
+    )
+    rich_presence: RichPrensenceSettings = Field(
+        default_factory=RichPrensenceSettings
+    )
+    elite_dangerous: EliteDangerousSettings = Field(
+        default_factory=EliteDangerousSettings
+    )
 
     model_config = SettingsConfigDict(
         env_file_encoding="utf-8",
-        json_file=SETTINGS_FILE,
     )
 
     @classmethod
@@ -200,23 +228,41 @@ class Settings(BaseSettings):
         dotenv_settings: PydanticBaseSettingsSource,
         file_secret_settings: PydanticBaseSettingsSource,
     ) -> tuple[PydanticBaseSettingsSource, ...]:
-        return (
-            JsonConfigSettingsSource(settings_cls),
-            init_settings,
-            env_settings,
-            dotenv_settings,
-            file_secret_settings,
+        return (init_settings,)
+
+
+def load_settings() -> Settings:
+    """Load settings and recover invalid configurations."""
+    migrate_legacy_settings()
+
+    try:
+        data = load_configuration(SETTINGS_FILE)
+        loaded = Settings(**data)
+
+    except (ValueError, ValidationError) as error:
+        logger.warning(
+            "Invalid configuration detected: {}",
+            type(error).__name__,
         )
 
+        if SETTINGS_FILE.is_file():
+            backup_invalid_configuration(SETTINGS_FILE)
 
-settings = Settings()
+        loaded = Settings()
+
+    write_settings_json(loaded)
+
+    return loaded
+
+
+settings = load_settings()
 
 
 def save_afterwards(func):
     @wraps(func)
     async def save_settings(*args, **kwargs):
         await func(*args, **kwargs)
-        logger.debug(settings.model_dump_json())
         write_settings_json(settings)
+        logger.debug("Settings saved")
 
     return save_settings

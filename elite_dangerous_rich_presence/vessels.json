@@ -1,221 +1,221 @@
 {
     "SHIPS": {
         "sidewinder": {
-            "name": "SIDEWINDER",
+            "name": "Sidewinder",
             "image": "sidewinder.webp"
         },
         "eagle": {
-            "name": "EAGLE",
+            "name": "Eagle",
             "image": "eagle.webp"
         },
         "hauler": {
-            "name": "HAULER",
+            "name": "Hauler",
             "image": "hauler.webp"
         },
         "adder": {
-            "name": "ADDER",
+            "name": "Adder",
             "image": "adder.webp"
         },
         "empire_eagle": {
-            "name": "IMPERIAL EAGLE",
+            "name": "Imperial Eagle",
             "image": "imperial_eagle.webp"
         },
         "viper": {
-            "name": "VIPER MK III",
+            "name": "Viper Mk III",
             "image": "viper_mk_iii.webp"
         },
         "cobramkiii": {
-            "name": "COBRA MK III",
+            "name": "Cobra Mk III",
             "image": "cobra_mk_iii.webp"
         },
         "viper_mkiv": {
-            "name": "VIPER MK IV",
+            "name": "Viper Mk IV",
             "image": "viper_mk_iv.webp"
         },
         "diamondback": {
-            "name": "DIAMONDBACK SCOUT",
+            "name": "Diamondback Scout",
             "image": "diamondback_scout.webp"
         },
         "cobramkiv": {
-            "name": "COBRA MK IV",
+            "name": "Cobra Mk IV",
             "image": "cobra_mk_iv.webp"
         },
         "type6": {
-            "name": "TYPE-6 TRANSPORTER",
+            "name": "Type-6 Transporter",
             "image": "type-6_transporter.webp"
         },
         "dolphin": {
-            "name": "DOLPHIN",
+            "name": "Dolphin",
             "image": "dolphin.webp"
         },
         "diamondbackxl": {
-            "name": "DIAMONDBACK EXPLORER",
+            "name": "Diamondback Explorer",
             "image": "diamondback_explorer.webp"
         },
         "empire_courier": {
-            "name": "IMPERIAL COURIER",
+            "name": "Imperial Courier",
             "image": "imperial_courier.webp"
         },
         "independant_trader": {
-            "name": "KEELBACK",
+            "name": "Keelback",
             "image": "keelback.webp"
         },
         "asp_scout": {
-            "name": "ASP SCOUT",
+            "name": "Asp Scout",
             "image": "asp_scout.webp"
         },
         "vulture": {
-            "name": "VULTURE",
+            "name": "Vulture",
             "image": "vulture.webp"
         },
         "asp": {
-            "name": "ASP EXPLORER",
+            "name": "Asp Explorer",
             "image": "asp_explorer.webp"
         },
         "federation_dropship": {
-            "name": "FEDERAL DROPSHIP",
+            "name": "Federal Dropship",
             "image": "federal_dropship.webp"
         },
         "type7": {
-            "name": "TYPE-7 TRANSPORTER",
+            "name": "Type-7 Transporter",
             "image": "type-7_transporter.webp"
         },
         "typex": {
-            "name": "ALLIANCE CHIEFTAIN",
+            "name": "Alliance Chieftain",
             "image": "alliance_chieftain.webp"
         },
         "federation_dropship_mkii": {
-            "name": "FEDERAL ASSAULT SHIP",
+            "name": "Federal Assault Ship",
             "image": "federal_assault_ship.webp"
         },
         "empire_trader": {
-            "name": "IMPERIAL CLIPPER",
+            "name": "Imperial Clipper",
             "image": "imperial_clipper.webp"
         },
         "typex_2": {
-            "name": "ALLIANCE CRUSADER",
+            "name": "Alliance Crusader",
             "image": "alliance_crusader.webp"
         },
         "typex_3": {
-            "name": "ALLIANCE CHALLENGER",
+            "name": "Alliance Challenger",
             "image": "alliance_challenger.webp"
         },
         "federation_gunship": {
-            "name": "FEDERAL GUNSHIP",
+            "name": "Federal Gunship",
             "image": "federal_gunship.webp"
         },
         "krait_light": {
-            "name": "KRAIT PHANTOM",
+            "name": "Krait Phantom",
             "image": "krait_phantom.webp"
         },
         "krait_mkii": {
-            "name": "KRAIT MK II",
+            "name": "Krait Mk II",
             "image": "krait_mk_ii.webp"
         },
         "orca": {
-            "name": "ORCA",
+            "name": "Orca",
             "image": "orca.webp"
         },
         "ferdelance": {
-            "name": "FER-DE-LANCE",
+            "name": "Fer-de-Lance",
             "image": "fer-de-lance.webp"
         },
         "mamba": {
-            "name": "MAMBA",
+            "name": "Mamba",
             "image": "mamba.webp"
         },
         "python": {
-            "name": "PYTHON",
+            "name": "Python",
             "image": "python.webp"
         },
         "python_nx": {
-            "name": "PYTHON MK II",
+            "name": "Python Mk II",
             "image": "python_mk_ii.webp"
         },
         "type9": {
-            "name": "TYPE-9 HEAVY",
+            "name": "Type-9 Heavy",
             "image": "type-9_heavy.webp"
         },
         "belugaliner": {
-            "name": "BELUGA LINER",
+            "name": "Beluga Liner",
             "image": "beluga_liner.webp"
         },
         "type9_military": {
-            "name": "TYPE-10 DEFENDER",
+            "name": "Type-10 Defender",
             "image": "type-10_defender.webp"
         },
         "anaconda": {
-            "name": "ANACONDA",
+            "name": "Anaconda",
             "image": "anaconda.webp"
         },
         "federation_corvette": {
-            "name": "FEDERAL CORVETTE",
+            "name": "Federal Corvette",
             "image": "federal_corvette.webp"
         },
         "cutter": {
-            "name": "IMPERIAL CUTTER",
+            "name": "Imperial Cutter",
             "image": "imperial_cutter.webp"
         },
         "adder_taxi": {
-            "name": "TAXI",
+            "name": "Taxi",
             "image": "adder.webp"
         },
         "cobramkv": {
-            "name": "COBRA MK V",
+            "name": "Cobra Mk V",
             "image": "cobra_mk_v.webp"
         },
         "type8": {
-            "name": "TYPE-8 TRANSPORTER",
+            "name": "Type-8 Transporter",
             "image": "type-8_transporter.webp"
         },
         "panthermkii": {
-            "name": "PANTHER CLIPPER MK II",
+            "name": "Panther Clipper Mk II",
             "image": "panther_clipper_mk_ii.webp"
         },
         "corsair": {
-            "name": "CORSAIR",
+            "name": "Corsair",
             "image": "corsair.webp"
         },
         "mandalay": {
-            "name": "MANDALAY",
+            "name": "Mandalay",
             "image": "mandalay.webp"
         },
         "lakonminer": {
-            "name": "TYPE-11 PROSPECTOR",
+            "name": "Type-11 Prospector",
             "image": "type-11_prospector.webp"
         },
         "explorer_nx": {
-            "name": "CASPIAN EXPLORER",
+            "name": "Caspian Explorer",
             "image": "caspian_explorer.webp"
         },
         "smallcombat01_nx": {
-            "name": "KESTREL MK II",
+            "name": "Kestrel Mk II",
             "image": "kestrel_mk_ii.webp"
         },
         "mediumtransport01": {
-            "name": "LYNX HIGHLINER",
+            "name": "Lynx Highliner",
             "image": "lynx_highliner.webp"
         },
         "anacondamkii": {
-            "name": "ANACONDA MK II",
+            "name": "Anaconda Mk II",
             "image": "anaconda_mk_ii.webp"
         },
         "mediumsmuggler01": {
-            "name": "COPPERHEAD",
+            "name": "Copperhead",
             "image": "copperhead.webp"
         }
     },
     "SUITS": {
         "utilitysuit_class1": {
-            "name": "MAVERICK SUIT",
+            "name": "Maverick Suit",
             "image": null
         },
         "explorationsuit_class1": {
-            "name": "ARTEMIS SUIT",
+            "name": "Artemis Suit",
             "image": null
         },
         "tacticalsuit_class1": {
-            "name": "DOMINATOR SUIT",
+            "name": "Dominator Suit",
             "image": null
         }
     },
@@ -225,7 +225,7 @@
             "image": null
         },
         "combat_multicrew_srv_01": {
-            "name": "SCORPION",
+            "name": "Scorpion",
             "image": null
         }
     }

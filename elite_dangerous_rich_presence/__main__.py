@@ -7,6 +7,7 @@ from qasync import QEventLoop
 
 from elite_dangerous_rich_presence import __version__
 from elite_dangerous_rich_presence.activity_tracking import ActivityTracker
+from elite_dangerous_rich_presence.app_logging import configure_logging
 from elite_dangerous_rich_presence.app_state import AppState
 from elite_dangerous_rich_presence.discord_connection import DiscordConnection
 from elite_dangerous_rich_presence.event_processor import EventProcessor
@@ -187,38 +188,44 @@ async def backend(state: AppState):
 
 
 def main():
-    app = QApplication(sys.argv)
-    app.setApplicationName("Elite Dangerous Rich Presence")
+    configure_logging()
 
-    loop = QEventLoop(app)
-    asyncio.set_event_loop(loop)
+    try:
+        app = QApplication(sys.argv)
+        app.setApplicationName("Elite Dangerous Rich Presence")
 
-    state = AppState()
+        loop = QEventLoop(app)
+        asyncio.set_event_loop(loop)
 
-    window = SettingsApp(state)
-    window.start()
+        state = AppState()
 
-    with loop:
-        backend_task = loop.create_task(backend(state))
+        window = SettingsApp(state)
+        window.start()
 
-        try:
-            loop.run_forever()
+        with loop:
+            backend_task = loop.create_task(backend(state))
 
-        finally:
-            backend_task.cancel()
+            try:
+                loop.run_forever()
 
-            results = loop.run_until_complete(
-                asyncio.gather(
-                    backend_task,
-                    return_exceptions=True,
+            finally:
+                backend_task.cancel()
+
+                results = loop.run_until_complete(
+                    asyncio.gather(
+                        backend_task,
+                        return_exceptions=True,
+                    )
                 )
-            )
 
-            for result in results:
-                if isinstance(result, Exception):
-                    logger.error("Application cleanup error: {}", result)
+                for result in results:
+                    if isinstance(result, Exception):
+                        logger.error("Application cleanup error: {}", result)
 
-    logger.info("Application stopped")
+        logger.info("Application stopped")
+
+    finally:
+        logger.remove()
 
 
 if __name__ == "__main__":

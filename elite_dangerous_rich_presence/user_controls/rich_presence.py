@@ -58,9 +58,15 @@ class RichPresenceOptions(QWidget):
                 "Activity Information",
                 (
                     ("Current location", "location"),
+                    ("Current activity", "activity"),
+                ),
+            ),
+            (
+                "Party Information",
+                (
                     ("Game mode", "gamemode"),
                     ("Multicrew mode", "multicrew_mode"),
-                    ("Multicrew size", "multicrew_size"),
+                    ("Party size", "party_size"),
                 ),
             ),
             (

@@ -5,6 +5,7 @@ from typing import Any
 
 from loguru import logger
 
+from elite_dangerous_rich_presence.party_tracking import PartyTracker
 from elite_dangerous_rich_presence.settings_config import settings
 from elite_dangerous_rich_presence.util import iso_to_unix
 
@@ -95,6 +96,10 @@ class EventProcessor:
     secs_elapsed: int = 0
     legacy: bool = False
 
+    def __init__(self):
+        self.party = PartyTracker()
+        self.reset_state()
+
     def reset_state(self):
         self.starsystem = "Launcher"
         self.body = None
@@ -110,6 +115,8 @@ class EventProcessor:
         self.legacy = False
 
     async def __call__(self, event: dict[str, Any]):
+        self.party.process(event)
+
         match event:
             # Startup and shutdown events
 
@@ -402,26 +409,61 @@ class EventProcessor:
             case {"event": "CarrierJump", "StarSystem": starsystem}:
                 self.starsystem = starsystem
 
-    def rpc_dict(self) -> dict[str, str | None]:
+    def rpc_dict(self) -> dict[str, Any]:
         state: list[str] = []
         details: str | None = None
         start: str | None = None
         large_text: list[str] = []
         large_image = DEFAULT_IMAGE
+        party_id = None
+        party_size = None
 
         conf = settings.rich_presence
 
-        if conf.gamemode and self.game_mode:
-            state.append(self.game_mode)
+        vessel = self.srv if self.status is Status.SRV else self.ship
+        vessel_name = get_vessel_name(vessel)
 
-        if conf.multicrew_mode and self.multicrew_mode:
-            state.append(self.multicrew_mode)
+        if conf.location:
+            details = self.starsystem
+
+            if self.body and self.body.strip():
+                details = f"{details} {self.body.strip()}"
+
+        if conf.activity:
+            activities = {
+                Status.DOCKED: "Docked",
+                Status.NORMAL_SPACE: "Normal Space",
+                Status.SUPERCRUISE: "Supercruise",
+                Status.LANDED: "Landed",
+                Status.SRV: f"Driving {vessel_name or 'SRV'}",
+                Status.ON_FOOT_STATION: "On Station",
+                Status.ON_FOOT_PLANET: "On Planet",
+            }
+
+            if activity := activities.get(self.status):
+                state.append(activity)
+
+        mode = self.party.get_mode()
+
+        if mode == "Multicrew":
+            if conf.multicrew_mode:
+                state.append(mode)
+            elif conf.gamemode and self.game_mode:
+                state.append(
+                    "Private" if self.game_mode == "Group"
+                    else self.game_mode
+                )
+        elif conf.gamemode and mode:
+            state.append(mode)
+
+        if conf.party_size:
+            party_size = self.party.get_size()
+
+            if party_size is not None:
+                party_id = self.party.party_id
 
         if conf.cmdr and self.cmdr:
             large_text.append(f"CMDR {self.cmdr}")
-
-        vessel = self.srv if self.status is Status.SRV else self.ship
-        vessel_name = get_vessel_name(vessel)
 
         if conf.ship_text and vessel_name:
             large_text.append(vessel_name)
@@ -432,35 +474,15 @@ class EventProcessor:
         if conf.time_elapsed and self.secs_elapsed:
             start = str(self.secs_elapsed)
 
-        if conf.location:
-            details = self.starsystem
-
-            if self.body:
-                details = f"{details} {self.body}"
-
-            match self.status:
-                case Status.DOCKED:
-                    details += " - Docked"
-                case Status.NORMAL_SPACE:
-                    details += " - Normal Space"
-                case Status.SUPERCRUISE:
-                    details += " - Supercruise"
-                case Status.LANDED:
-                    details += " - Landed"
-                case Status.SRV:
-                    details += f" - {vessel_name or 'SRV'}"
-                case Status.ON_FOOT_STATION:
-                    details += " - On Station"
-                case Status.ON_FOOT_PLANET:
-                    details += " - On Planet"
-
         if conf.ship_icon:
             large_image = get_vessel_image(vessel)
 
         return {
-            "state": " | ".join(state) or None,
+            "state": " - ".join(state) or None,
             "details": details,
             "start": start,
-            "large_text": " | ".join(large_text) or None,
+            "large_text": " - ".join(large_text) or None,
             "large_image": large_image,
+            "party_id": party_id,
+            "party_size": party_size,
         }

@@ -126,9 +126,10 @@ class RichPrensenceSettings(BaseModel):
     cmdr: bool = True
     power: bool = True
     location: bool = True
+    activity: bool = True
     gamemode: bool = True
     multicrew_mode: bool = True
-    multicrew_size: bool = True
+    party_size: bool = True
     timer_mode: TimerMode = "activity"
     ship_icon: bool = True
     ship_text: bool = True
@@ -146,11 +147,15 @@ class RichPrensenceSettings(BaseModel):
 
     @model_validator(mode="before")
     @classmethod
-    def migrate_timer_setting(cls, data):
+    def migrate_legacy_preferences(cls, data):
         if isinstance(data, dict):
             data = dict(data)
 
             data.pop("time_elapsed", None)
+
+            if "multicrew_size" in data:
+                data.setdefault("party_size", data["multicrew_size"])
+                data.pop("multicrew_size")
 
             if data.get("timer_mode") == "off":
                 data["timer_mode"] = "activity"

@@ -164,9 +164,17 @@ class OverviewOptions(QWidget):
             self.update_buttons(None)
             return
 
+        state_text = activity.get("state") or ""
+        party_size = activity.get("party_size")
+
+        if party_size and len(party_size) == 2:
+            current, maximum = party_size
+            count = f"({current} of {maximum})"
+            state_text = f"{state_text} {count}".strip()
+
         fields = (
             (self.details_label, activity.get("details")),
-            (self.state_label, activity.get("state")),
+            (self.state_label, state_text),
             (self.large_text_label, activity.get("large_text")),
         )
 

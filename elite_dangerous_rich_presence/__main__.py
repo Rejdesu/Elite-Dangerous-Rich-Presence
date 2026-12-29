@@ -46,13 +46,15 @@ def build_activity(
     event_processor: EventProcessor,
     activity_tracker: ActivityTracker,
 ) -> dict:
-    """Build Rich Presence using the selected timer mode."""
+    """Build Rich Presence using the current user configuration."""
 
     activity = event_processor.rpc_dict()
 
     activity["start"] = activity_tracker.timer.get_start(
         settings.rich_presence.timer_mode
     )
+
+    activity["buttons"] = settings.rich_presence.get_buttons()
 
     return activity
 

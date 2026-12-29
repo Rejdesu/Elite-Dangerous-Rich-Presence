@@ -5,6 +5,7 @@ from PySide6.QtWidgets import (
     QFormLayout,
     QGroupBox,
     QLabel,
+    QPushButton,
     QVBoxLayout,
     QWidget,
 )
@@ -95,6 +96,28 @@ class OverviewOptions(QWidget):
         activity_layout.addWidget(self.large_text_label)
         activity_layout.addWidget(self.asset_label)
 
+        # Custom button preview
+        self.buttons_widget = QWidget()
+        buttons_layout = QVBoxLayout(self.buttons_widget)
+        buttons_layout.setContentsMargins(0, 8, 0, 0)
+        buttons_layout.setSpacing(6)
+
+        self.preview_buttons = []
+
+        for _ in range(2):
+            button = QPushButton()
+            button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+            button.setAttribute(
+                Qt.WidgetAttribute.WA_TransparentForMouseEvents
+            )
+            button.hide()
+
+            self.preview_buttons.append(button)
+            buttons_layout.addWidget(button)
+
+        self.buttons_widget.hide()
+        activity_layout.addWidget(self.buttons_widget)
+
         preview_layout.addWidget(self.empty_label)
         preview_layout.addWidget(self.activity_widget)
 
@@ -138,6 +161,7 @@ class OverviewOptions(QWidget):
 
         if not active:
             self.set_elapsed_start(None)
+            self.update_buttons(None)
             return
 
         fields = (
@@ -158,6 +182,23 @@ class OverviewOptions(QWidget):
         self.asset_label.setVisible(bool(asset))
 
         self.set_elapsed_start(activity.get("start"))
+        self.update_buttons(activity.get("buttons"))
+
+    def update_buttons(self, buttons):
+        """Display enabled buttons from the activity payload."""
+
+        buttons = buttons or []
+
+        for index, widget in enumerate(self.preview_buttons):
+            if index < len(buttons):
+                label = buttons[index]["label"]
+                widget.setText(label.replace("&", "&&"))
+                widget.show()
+            else:
+                widget.setText("")
+                widget.hide()
+
+        self.buttons_widget.setVisible(bool(buttons))
 
     def set_elapsed_start(self, timestamp):
         try:

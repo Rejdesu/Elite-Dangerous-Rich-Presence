@@ -4,7 +4,15 @@ from pathlib import Path
 from typing import Literal
 
 from loguru import logger
-from pydantic import BaseModel, ConfigDict, model_validator, validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    HttpUrl,
+    TypeAdapter,
+    model_validator,
+    validator,
+)
 from pydantic_settings import (
     BaseSettings,
     PydanticBaseSettingsSource,
@@ -19,6 +27,7 @@ SETTINGS_FILE = Path("settings.json")
 DEFAULT_JOURNAL_PATH = find_journal_path()
 
 TimerMode = Literal["session", "activity"]
+HTTP_URL_ADAPTER = TypeAdapter(HttpUrl)
 
 
 def write_settings_json(settings: BaseSettings) -> None:
@@ -54,6 +63,42 @@ class GeneralSettings(BaseModel):
     )
 
 
+class ButtonSettings(BaseModel):
+    enabled: bool = False
+    label: str = Field(default="", max_length=32)
+    url: str = Field(default="", max_length=512)
+
+    model_config = ConfigDict(
+        frozen=True,
+        str_strip_whitespace=True,
+    )
+
+    @model_validator(mode="after")
+    def validate_button(self):
+        if self.url:
+            HTTP_URL_ADAPTER.validate_python(self.url)
+
+        if self.enabled:
+            if not self.label:
+                raise ValueError("Button label cannot be empty")
+
+            if not self.url:
+                raise ValueError("Button URL cannot be empty")
+
+        return self
+
+    def to_rpc(self) -> dict[str, str] | None:
+        """Return Discord-compatible button data."""
+
+        if not self.enabled:
+            return None
+
+        return {
+            "label": self.label,
+            "url": self.url,
+        }
+
+
 class RichPrensenceSettings(BaseModel):
     cmdr: bool = True
     power: bool = True
@@ -64,6 +109,13 @@ class RichPrensenceSettings(BaseModel):
     timer_mode: TimerMode = "activity"
     ship_icon: bool = True
     ship_text: bool = True
+
+    button_1: ButtonSettings = Field(
+        default_factory=ButtonSettings
+    )
+    button_2: ButtonSettings = Field(
+        default_factory=ButtonSettings
+    )
 
     model_config = ConfigDict(
         validate_assignment=True,
@@ -85,6 +137,17 @@ class RichPrensenceSettings(BaseModel):
     @property
     def time_elapsed(self) -> bool:
         return True
+
+    def get_buttons(self) -> list[dict[str, str]] | None:
+        """Return enabled buttons in display order."""
+
+        buttons = []
+
+        for button in (self.button_1, self.button_2):
+            if payload := button.to_rpc():
+                buttons.append(payload)
+
+        return buttons or None
 
 
 class EliteDangerousSettings(BaseModel):

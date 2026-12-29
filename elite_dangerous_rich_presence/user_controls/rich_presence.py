@@ -1,9 +1,11 @@
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
+    QFrame,
     QGroupBox,
     QLabel,
     QMessageBox,
+    QScrollArea,
     QVBoxLayout,
     QWidget,
 )
@@ -11,6 +13,9 @@ from PySide6.QtWidgets import (
 from elite_dangerous_rich_presence.settings_config import (
     settings,
     write_settings_json,
+)
+from elite_dangerous_rich_presence.user_controls.custom_button import (
+    CustomButtonOptions,
 )
 
 
@@ -21,8 +26,17 @@ class RichPresenceOptions(QWidget):
         self.build_interface()
 
     def build_interface(self):
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
+        outer_layout = QVBoxLayout(self)
+        outer_layout.setContentsMargins(0, 0, 0, 0)
+
+        scroll_area = QScrollArea()
+        scroll_area.setWidgetResizable(True)
+        scroll_area.setFrameShape(QFrame.Shape.NoFrame)
+
+        content = QWidget()
+
+        layout = QVBoxLayout(content)
+        layout.setContentsMargins(0, 0, 8, 0)
         layout.setSpacing(16)
 
         description = QLabel(
@@ -105,7 +119,39 @@ class RichPresenceOptions(QWidget):
         self.update_timer_description()
 
         layout.addWidget(timer_group)
+
+        # Custom button configuration
+        buttons_group = QGroupBox("Custom Buttons")
+        buttons_layout = QVBoxLayout(buttons_group)
+        buttons_layout.setSpacing(12)
+
+        buttons_description = QLabel(
+            "Configure up to two optional links displayed "
+            "on your Discord profile. Click Apply to save "
+            "each button's configuration."
+        )
+        buttons_description.setWordWrap(True)
+
+        buttons_layout.addWidget(buttons_description)
+
+        self.button_1 = CustomButtonOptions(
+            "Button 1",
+            "button_1",
+        )
+
+        self.button_2 = CustomButtonOptions(
+            "Button 2",
+            "button_2",
+        )
+
+        buttons_layout.addWidget(self.button_1)
+        buttons_layout.addWidget(self.button_2)
+
+        layout.addWidget(buttons_group)
         layout.addStretch()
+
+        scroll_area.setWidget(content)
+        outer_layout.addWidget(scroll_area)
 
     def update_timer_description(self):
         descriptions = {

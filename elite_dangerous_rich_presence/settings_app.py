@@ -15,8 +15,10 @@ from PySide6.QtWidgets import (
 )
 
 from elite_dangerous_rich_presence import __version__
+from elite_dangerous_rich_presence.app_state import AppState
 from elite_dangerous_rich_presence.settings_config import settings
 from elite_dangerous_rich_presence.taskbar_app import TaskbarApp
+from elite_dangerous_rich_presence.user_controls.overview import OverviewOptions
 from elite_dangerous_rich_presence.user_controls.general import GeneralOptions
 from elite_dangerous_rich_presence.user_controls.rich_presence import (
     RichPresenceOptions,
@@ -27,8 +29,10 @@ from elite_dangerous_rich_presence.user_controls.elite_dangerous import (
 
 
 class SettingsApp(QMainWindow):
-    def __init__(self):
+    def __init__(self, state: AppState | None = None):
         super().__init__()
+
+        self.state = state if state is not None else AppState()
 
         self.tray = None
         self.tray_available = False
@@ -93,11 +97,9 @@ class SettingsApp(QMainWindow):
         # Main content
         self.pages = QStackedWidget()
 
-        self.add_page(
-            "Overview",
-            "Application status and Rich Presence preview.",
-        )
+        self.overview = OverviewOptions(self.state)
 
+        self.pages.addWidget(self.overview)
         self.pages.addWidget(GeneralOptions())
         self.pages.addWidget(RichPresenceOptions())
         self.pages.addWidget(EliteDangerousOptions())
@@ -123,7 +125,7 @@ class SettingsApp(QMainWindow):
 
         self.navigation.setCurrentRow(0)
 
-        self.statusBar().showMessage("Interface preview")
+        self.statusBar().showMessage("Ready")
 
     def add_page(self, title: str, description: str):
         page = QWidget()

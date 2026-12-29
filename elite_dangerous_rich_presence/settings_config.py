@@ -1,9 +1,10 @@
 import os
 from functools import wraps
 from pathlib import Path
+from typing import Literal
 
 from loguru import logger
-from pydantic import BaseModel, ConfigDict, validator
+from pydantic import BaseModel, ConfigDict, model_validator, validator
 from pydantic_settings import (
     BaseSettings,
     PydanticBaseSettingsSource,
@@ -16,6 +17,8 @@ from elite_dangerous_rich_presence.linux_paths import find_journal_path
 
 SETTINGS_FILE = Path("settings.json")
 DEFAULT_JOURNAL_PATH = find_journal_path()
+
+TimerMode = Literal["session", "activity"]
 
 
 def write_settings_json(settings: BaseSettings) -> None:
@@ -58,9 +61,30 @@ class RichPrensenceSettings(BaseModel):
     gamemode: bool = True
     multicrew_mode: bool = True
     multicrew_size: bool = True
-    time_elapsed: bool = True
+    timer_mode: TimerMode = "activity"
     ship_icon: bool = True
     ship_text: bool = True
+
+    model_config = ConfigDict(
+        validate_assignment=True,
+    )
+
+    @model_validator(mode="before")
+    @classmethod
+    def migrate_timer_setting(cls, data):
+        if isinstance(data, dict):
+            data = dict(data)
+
+            data.pop("time_elapsed", None)
+
+            if data.get("timer_mode") == "off":
+                data["timer_mode"] = "activity"
+
+        return data
+
+    @property
+    def time_elapsed(self) -> bool:
+        return True
 
 
 class EliteDangerousSettings(BaseModel):

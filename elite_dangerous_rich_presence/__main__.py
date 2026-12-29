@@ -6,32 +6,123 @@ from PySide6.QtWidgets import QApplication
 from qasync import QEventLoop
 
 from elite_dangerous_rich_presence import __version__
+from elite_dangerous_rich_presence.activity_tracking import ActivityTracker
+from elite_dangerous_rich_presence.app_state import AppState
 from elite_dangerous_rich_presence.discord_connection import DiscordConnection
 from elite_dangerous_rich_presence.event_processor import EventProcessor
 from elite_dangerous_rich_presence.journal_reader import JournalReader
 from elite_dangerous_rich_presence.lifecycle import watch_lifecycle
 from elite_dangerous_rich_presence.linux_launcher import launch_elite_dangerous
-from elite_dangerous_rich_presence.linux_processes import any_active
+from elite_dangerous_rich_presence.linux_processes import (
+    any_active,
+    game_active,
+    launcher_active,
+)
 from elite_dangerous_rich_presence.settings_app import SettingsApp
 from elite_dangerous_rich_presence.settings_config import settings
 
 
-async def backend():
+async def watch_status(state: AppState, journal_task: asyncio.Task):
+    """Synchronize process and journal status with the interface."""
+
+    try:
+        while True:
+            if game_active():
+                state.set_game_status("Running")
+            elif launcher_active():
+                state.set_game_status("Launcher open")
+            else:
+                state.set_game_status("Not running")
+
+            state.set_journal_monitoring(not journal_task.done())
+
+            await asyncio.sleep(1)
+
+    finally:
+        state.set_journal_monitoring(False)
+
+
+def build_activity(
+    event_processor: EventProcessor,
+    activity_tracker: ActivityTracker,
+) -> dict:
+    """Build Rich Presence using the selected timer mode."""
+
+    activity = event_processor.rpc_dict()
+
+    activity["start"] = activity_tracker.timer.get_start(
+        settings.rich_presence.timer_mode
+    )
+
+    return activity
+
+
+async def watch_presence_settings(
+    connection: DiscordConnection,
+    event_processor: EventProcessor,
+    activity_tracker: ActivityTracker,
+):
+    """Refresh active Rich Presence when settings change."""
+
+    previous = settings.rich_presence.model_dump()
+
+    while True:
+        await asyncio.sleep(0.5)
+
+        current = settings.rich_presence.model_dump()
+
+        if current == previous:
+            continue
+
+        previous = current
+
+        if connection.activity is not None:
+            connection.set_activity(
+                build_activity(
+                    event_processor,
+                    activity_tracker,
+                )
+            )
+
+
+async def backend(state: AppState):
     logger.info(
         "Elite Dangerous Rich Presence - Version {}",
         __version__,
     )
 
-    connection = DiscordConnection()
+    connection = DiscordConnection(state)
 
     event_queue = asyncio.Queue()
     journal_reader = JournalReader(event_queue)
     event_processor = EventProcessor()
+    activity_tracker = ActivityTracker()
 
     journal_task = asyncio.create_task(journal_reader.watch())
     discord_task = asyncio.create_task(connection.watch())
+
     lifecycle_task = asyncio.create_task(
         watch_lifecycle(QApplication.instance().quit)
+    )
+
+    status_task = asyncio.create_task(
+        watch_status(state, journal_task)
+    )
+
+    settings_task = asyncio.create_task(
+        watch_presence_settings(
+            connection,
+            event_processor,
+            activity_tracker,
+        )
+    )
+
+    tasks = (
+        journal_task,
+        discord_task,
+        lifecycle_task,
+        status_task,
+        settings_task,
     )
 
     try:
@@ -57,12 +148,19 @@ async def backend():
             try:
                 await event_processor(event)
 
+                activity_tracker.process(event)
+
+                state.set_latest_event(event["event"])
+
                 if event["event"] in {"Shutdown", "LauncherClosed"}:
                     connection.set_activity(None)
                     logger.info("Rich Presence activity cleared")
                 else:
                     connection.set_activity(
-                        event_processor.rpc_dict()
+                        build_activity(
+                            event_processor,
+                            activity_tracker,
+                        )
                     )
 
                 logger.debug("Processed event: {}", event["event"])
@@ -71,14 +169,11 @@ async def backend():
                 event_queue.task_done()
 
     finally:
-        journal_task.cancel()
-        discord_task.cancel()
-        lifecycle_task.cancel()
+        for task in tasks:
+            task.cancel()
 
         results = await asyncio.gather(
-            journal_task,
-            discord_task,
-            lifecycle_task,
+            *tasks,
             return_exceptions=True,
         )
 
@@ -96,11 +191,13 @@ def main():
     loop = QEventLoop(app)
     asyncio.set_event_loop(loop)
 
-    window = SettingsApp()
+    state = AppState()
+
+    window = SettingsApp(state)
     window.start()
 
     with loop:
-        backend_task = loop.create_task(backend())
+        backend_task = loop.create_task(backend(state))
 
         try:
             loop.run_forever()

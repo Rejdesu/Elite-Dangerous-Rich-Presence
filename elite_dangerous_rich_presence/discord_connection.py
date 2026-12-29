@@ -3,6 +3,8 @@ import asyncio
 from loguru import logger
 from pypresence import AioPresence
 
+from elite_dangerous_rich_presence.app_state import AppState
+
 
 DISCORD_CLIENT_ID = "535809971867222036"
 RECONNECT_INTERVAL = 5
@@ -12,10 +14,17 @@ REQUEST_TIMEOUT = 10
 class DiscordConnection:
     """Manage Discord IPC without owning the event loop."""
 
-    def __init__(self):
+    def __init__(self, state: AppState | None = None):
+        self.state = state
         self.presence: AioPresence | None = None
         self.activity: dict | None = None
         self.connected = False
+
+    def set_connected(self, connected: bool):
+        self.connected = connected
+
+        if self.state is not None:
+            self.state.set_discord_connected(connected)
 
     async def connect(self) -> bool:
         if self.connected:
@@ -38,7 +47,7 @@ class DiscordConnection:
             await self.disconnect()
             return False
 
-        self.connected = True
+        self.set_connected(True)
         logger.info("Connected to Discord")
 
         return True
@@ -47,7 +56,7 @@ class DiscordConnection:
         presence = self.presence
 
         self.presence = None
-        self.connected = False
+        self.set_connected(False)
 
         if presence is None:
             return
@@ -75,6 +84,9 @@ class DiscordConnection:
         self.activity = (
             dict(activity) if activity is not None else None
         )
+
+        if self.state is not None:
+            self.state.set_activity(self.activity)
 
     async def publish(self) -> bool:
         if not self.connected or self.presence is None:

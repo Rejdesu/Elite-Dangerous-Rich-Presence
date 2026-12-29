@@ -1,5 +1,6 @@
 from PySide6.QtWidgets import (
     QCheckBox,
+    QComboBox,
     QGroupBox,
     QLabel,
     QMessageBox,
@@ -46,7 +47,6 @@ class RichPresenceOptions(QWidget):
                     ("Game mode", "gamemode"),
                     ("Multicrew mode", "multicrew_mode"),
                     ("Multicrew size", "multicrew_size"),
-                    ("Elapsed time", "time_elapsed"),
                 ),
             ),
             (
@@ -77,7 +77,78 @@ class RichPresenceOptions(QWidget):
 
             layout.addWidget(group)
 
+        # Timer configuration
+        timer_group = QGroupBox("Elapsed Timer")
+        timer_layout = QVBoxLayout(timer_group)
+
+        self.timer_mode = QComboBox()
+        self.timer_mode.addItem("Activity", "activity")
+        self.timer_mode.addItem("Session", "session")
+
+        self.timer_mode.setCurrentIndex(
+            self.timer_mode.findData(
+                settings.rich_presence.timer_mode
+            )
+        )
+
+        self.timer_description = QLabel()
+        self.timer_description.setWordWrap(True)
+
+        self.timer_mode.currentIndexChanged.connect(
+            self.change_timer_mode
+        )
+
+        timer_layout.addWidget(QLabel("Timer mode:"))
+        timer_layout.addWidget(self.timer_mode)
+        timer_layout.addWidget(self.timer_description)
+
+        self.update_timer_description()
+
+        layout.addWidget(timer_group)
         layout.addStretch()
+
+    def update_timer_description(self):
+        descriptions = {
+            "activity": (
+                "Resets the timer whenever your "
+                "current gameplay activity changes."
+            ),
+            "session": (
+                "Tracks the total elapsed time "
+                "of your current game session."
+            ),
+        }
+
+        mode = self.timer_mode.currentData()
+
+        self.timer_description.setText(
+            descriptions.get(mode, "")
+        )
+
+    def change_timer_mode(self, index):
+        previous = settings.rich_presence.timer_mode
+        mode = self.timer_mode.itemData(index)
+
+        try:
+            settings.rich_presence.timer_mode = mode
+            write_settings_json(settings)
+
+        except (ValueError, OSError) as error:
+            settings.rich_presence.timer_mode = previous
+
+            self.timer_mode.blockSignals(True)
+            self.timer_mode.setCurrentIndex(
+                self.timer_mode.findData(previous)
+            )
+            self.timer_mode.blockSignals(False)
+
+            QMessageBox.warning(
+                self,
+                "Settings Error",
+                str(error),
+            )
+
+        self.update_timer_description()
 
     def set_value(self, attribute, value, checkbox):
         previous = getattr(settings.rich_presence, attribute)

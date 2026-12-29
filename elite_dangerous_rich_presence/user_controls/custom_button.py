@@ -1,12 +1,16 @@
 from pydantic import ValidationError
 from PySide6.QtWidgets import (
     QCheckBox,
-    QGroupBox,
+    QWidget,
     QLabel,
     QLineEdit,
     QMessageBox,
     QPushButton,
     QVBoxLayout,
+)
+
+from elite_dangerous_rich_presence.widgets import (
+    SecondaryText,
 )
 
 from elite_dangerous_rich_presence.settings_config import (
@@ -16,11 +20,12 @@ from elite_dangerous_rich_presence.settings_config import (
 )
 
 
-class CustomButtonOptions(QGroupBox):
+class CustomButtonOptions(QWidget):
     """Configuration widget for one Discord button."""
 
     def __init__(self, title, attribute, parent=None):
-        super().__init__(title, parent)
+        super().__init__(parent)
+        self.title = title
 
         self.attribute = attribute
 
@@ -29,6 +34,12 @@ class CustomButtonOptions(QGroupBox):
 
     def build_interface(self):
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 4, 0, 4)
+        layout.setSpacing(10)
+
+        heading = QLabel(self.title)
+        heading.setObjectName("cardHeading")
+        layout.addWidget(heading)
 
         self.enabled = QCheckBox("Enable button")
 
@@ -44,9 +55,9 @@ class CustomButtonOptions(QGroupBox):
         self.save_button.clicked.connect(self.save_settings)
 
         layout.addWidget(self.enabled)
-        layout.addWidget(QLabel("Button label:"))
+        layout.addWidget(SecondaryText("Button label:"))
         layout.addWidget(self.label_input)
-        layout.addWidget(QLabel("Button URL:"))
+        layout.addWidget(SecondaryText("Button URL:"))
         layout.addWidget(self.url_input)
         layout.addWidget(self.save_button)
 

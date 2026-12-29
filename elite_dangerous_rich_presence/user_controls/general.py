@@ -1,16 +1,23 @@
+from elite_dangerous_rich_presence.widgets import ScrollSafeComboBox
+
 from PySide6.QtWidgets import (
     QCheckBox,
-    QComboBox,
     QFileDialog,
     QFormLayout,
-    QGroupBox,
     QHBoxLayout,
-    QLabel,
     QLineEdit,
     QMessageBox,
     QPushButton,
+    QScrollArea,
+    QLayout,
     QVBoxLayout,
     QWidget,
+)
+
+from elite_dangerous_rich_presence.widgets import (
+    PageHeader,
+    SectionCard,
+    SecondaryText,
 )
 
 from elite_dangerous_rich_presence.linux_paths import find_journal_path
@@ -27,17 +34,39 @@ class GeneralOptions(QWidget):
         self.build_interface()
 
     def build_interface(self):
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(16)
+        outer_layout = QVBoxLayout(self)
+        outer_layout.setContentsMargins(0, 0, 0, 0)
+
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        layout.setSizeConstraint(
+            QLayout.SizeConstraint.SetMinimumSize
+        )
+        layout.setContentsMargins(16, 12, 16, 16)
+
+        scroll.setWidget(page)
+        outer_layout.addWidget(scroll)
+        layout.setSpacing(12)
+
+        layout.addWidget(
+            PageHeader(
+                "General",
+                "Configure application behavior and preferences.",
+            )
+        )
+        layout.addSpacing(4)
 
         # Application behavior
-        behavior_group = QGroupBox("Application Behavior")
-        behavior_layout = QVBoxLayout(behavior_group)
+        behavior_group = SectionCard("Application Behavior")
+        behavior_layout = behavior_group.content
 
         options = (
-            ("Start minimized to tray", "auto_tray"),
-            ("Close with game", "auto_close"),
+            ("Start minimized to system tray", "auto_tray"),
+            ("Close when Elite Dangerous exits", "auto_close"),
             ("Check for updates", "check_updates"),
         )
 
@@ -55,10 +84,10 @@ class GeneralOptions(QWidget):
             behavior_layout.addWidget(checkbox)
 
         # Journal directory
-        journal_group = QGroupBox("Journal Directory")
-        journal_layout = QVBoxLayout(journal_group)
+        journal_group = SectionCard("Journal Directory")
+        journal_layout = journal_group.content
 
-        description = QLabel(
+        description = SecondaryText(
             "The directory containing Elite Dangerous journal files."
         )
         description.setWordWrap(True)
@@ -89,10 +118,13 @@ class GeneralOptions(QWidget):
         journal_layout.addWidget(reset_button)
 
         # Logging
-        logging_group = QGroupBox("Logging")
-        logging_layout = QFormLayout(logging_group)
+        logging_group = SectionCard("Logging")
+        logging_layout = QFormLayout()
+        logging_layout.setContentsMargins(0, 0, 0, 0)
+        logging_layout.setSpacing(10)
+        logging_group.addLayout(logging_layout)
 
-        log_level = QComboBox()
+        log_level = ScrollSafeComboBox()
         log_level.addItems([
             "Debug",
             "Info",

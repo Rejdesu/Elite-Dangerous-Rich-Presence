@@ -1,0 +1,356 @@
+QWidget {
+    color: @text@;
+    font-size: 10pt;
+}
+
+QMainWindow, QDialog {
+    background-color: @background@;
+}
+
+QLabel {
+    background-color: transparent;
+}
+
+QPushButton {
+    background-color: @surface@;
+    border: 1px solid @border@;
+    border-radius: 6px;
+    padding: 8px 14px;
+}
+
+QPushButton:hover {
+    background-color: @hover@;
+}
+
+QPushButton:pressed {
+    background-color: @selection@;
+}
+
+QPushButton:focus {
+    border-color: @accent@;
+}
+
+QPushButton:disabled {
+    color: @text_secondary@;
+    background-color: @sidebar@;
+}
+
+QLineEdit, QComboBox {
+    background-color: @surface@;
+    border: 1px solid @border@;
+    border-radius: 6px;
+    padding: 7px 10px;
+    selection-background-color: @selection@;
+}
+
+QLineEdit:focus, QComboBox:focus {
+    border-color: @accent@;
+}
+
+QComboBox:hover {
+    border-color: @accent@;
+}
+
+QComboBox QAbstractItemView {
+    background-color: @surface@;
+    border: 1px solid @border@;
+    selection-background-color: @selection@;
+    selection-color: @text@;
+    outline: none;
+}
+
+QGroupBox {
+    background-color: @surface@;
+    border: 1px solid @border@;
+    border-radius: 10px;
+    margin-top: 14px;
+    padding: 16px 12px 12px 12px;
+    font-weight: bold;
+}
+
+QGroupBox::title {
+    subcontrol-origin: margin;
+    subcontrol-position: top left;
+    left: 12px;
+    padding: 0 6px;
+}
+
+QCheckBox {
+    spacing: 8px;
+    font-weight: normal;
+}
+
+QCheckBox::indicator {
+    width: 20px;
+    height: 20px;
+    border: none;
+    background-color: transparent;
+}
+
+QCheckBox::indicator:unchecked {
+    image: url("@checkbox_unchecked@");
+}
+
+QCheckBox::indicator:unchecked:enabled:hover {
+    image: url("@checkbox_hover@");
+}
+
+QCheckBox::indicator:checked {
+    image: url("@checkbox_checked@");
+}
+
+QCheckBox::indicator:checked:enabled:hover {
+    image: url("@checkbox_checked_hover@");
+}
+
+QCheckBox::indicator:unchecked:disabled {
+    image: url("@checkbox_disabled_unchecked@");
+}
+
+QCheckBox::indicator:checked:disabled {
+    image: url("@checkbox_disabled_checked@");
+}
+
+QCheckBox:disabled {
+    color: @text_secondary@;
+}
+
+QScrollArea {
+    background-color: transparent;
+    border: none;
+}
+
+QScrollBar:vertical {
+    background-color: transparent;
+    width: 10px;
+    margin: 2px;
+}
+
+QScrollBar::handle:vertical {
+    background-color: @border@;
+    border-radius: 4px;
+    min-height: 28px;
+}
+
+QScrollBar::handle:vertical:hover {
+    background-color: @text_secondary@;
+}
+
+QScrollBar::add-line:vertical,
+QScrollBar::sub-line:vertical {
+    height: 0;
+}
+
+QScrollBar::add-page:vertical,
+QScrollBar::sub-page:vertical {
+    background-color: transparent;
+}
+
+QToolTip {
+    background-color: @surface@;
+    color: @text@;
+    border: 1px solid @border@;
+    padding: 6px;
+}
+
+QStatusBar {
+    background-color: @sidebar@;
+    border-top: 1px solid @border@;
+}
+
+QStatusBar::item {
+    border: none;
+}
+QFrame#sectionCard {
+    background-color: @surface@;
+    border: 1px solid @border@;
+    border-radius: 12px;
+}
+
+QLabel#cardHeading {
+    color: @text@;
+    font-size: 12pt;
+    font-weight: bold;
+}
+
+QLabel#pageHeading {
+    color: @text@;
+    font-size: 20pt;
+    font-weight: bold;
+}
+
+QLabel#secondaryText {
+    color: @text_secondary@;
+    font-size: 10pt;
+}
+
+QFrame#cardSeparator {
+    background-color: @border@;
+    border: none;
+}
+
+QWidget#sidebar {
+    background-color: @sidebar@;
+    border-right: 1px solid @border@;
+}
+
+QLabel#sidebarTitle {
+    color: @text@;
+    font-size: 22pt;
+    font-weight: bold;
+}
+
+QLabel#sidebarSubtitle {
+    color: @text_secondary@;
+    font-size: 10pt;
+}
+
+QLabel#sidebarVersion {
+    color: @text_secondary@;
+    font-size: 9pt;
+}
+
+QListWidget#navigation {
+    background-color: transparent;
+    border: none;
+    outline: none;
+    padding: 0;
+}
+
+QListWidget#navigation::item {
+    color: @text@;
+    background-color: transparent;
+    border-radius: 8px;
+    padding: 10px 12px;
+}
+
+QListWidget#navigation::item:hover {
+    background-color: @hover@;
+}
+
+QListWidget#navigation::item:selected {
+    color: @accent@;
+    background-color: @selection@;
+}
+
+QListWidget#navigation::item:selected:hover {
+    background-color: @selection@;
+}
+
+QFrame#sidebarSeparator {
+    background-color: @border@;
+    border: none;
+}
+
+
+QPushButton#primaryButton {
+    background-color: @accent@;
+    color: @background@;
+    border: 1px solid @accent@;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-weight: bold;
+}
+
+QPushButton#primaryButton:hover {
+    background-color: @accent_hover@;
+    border-color: @accent_hover@;
+}
+
+QPushButton#primaryButton:pressed {
+    background-color: @selection@;
+    color: @accent@;
+}
+
+QPushButton#primaryButton:focus {
+    border-color: @text@;
+}
+
+QPushButton#primaryButton:disabled {
+    background-color: @sidebar@;
+    color: @text_secondary@;
+    border-color: @border@;
+}
+
+
+QLineEdit:disabled,
+QComboBox:disabled,
+QPushButton:disabled {
+    color: @disabled_text@;
+    background-color: @sidebar@;
+    border-color: @disabled_border@;
+}
+
+QComboBox QAbstractItemView::item:disabled {
+    color: @disabled_text@;
+    background-color: @surface@;
+}
+
+QPushButton#primaryButton:disabled {
+    color: @disabled_text@;
+    background-color: @sidebar@;
+    border-color: @disabled_border@;
+}
+
+
+QLabel#aboutVersion {
+    color: @accent@;
+    font-size: 10pt;
+    font-weight: bold;
+}
+
+
+QLabel[status="success"] {
+    color: @success@;
+    font-weight: bold;
+}
+
+QLabel[status="warning"] {
+    color: @warning@;
+    font-weight: bold;
+}
+
+QLabel[status="error"] {
+    color: @error@;
+    font-weight: bold;
+}
+
+QFrame#presencePreview {
+    background-color: @background@;
+    border: 1px solid @border@;
+    border-radius: 10px;
+}
+
+QLabel#previewHeading {
+    color: @text_secondary@;
+    font-size: 9pt;
+    font-weight: bold;
+}
+
+QLabel#previewTitle {
+    color: @text@;
+    font-size: 12pt;
+    font-weight: bold;
+}
+
+QLabel#previewElapsed {
+    color: @success@;
+}
+
+QLabel#previewArtwork {
+    background-color: @sidebar@;
+    border-radius: 8px;
+}
+
+QPushButton#previewButton {
+    background-color: @hover@;
+    border: none;
+    border-radius: 6px;
+    padding: 8px;
+}
+
+
+QLabel#statusBarText {
+    color: @text_secondary@;
+    font-size: 9pt;
+}

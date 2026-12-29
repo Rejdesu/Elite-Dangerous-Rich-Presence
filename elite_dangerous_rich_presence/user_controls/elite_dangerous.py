@@ -1,16 +1,21 @@
 from PySide6.QtWidgets import (
     QCheckBox,
-    QComboBox,
     QFileDialog,
     QFormLayout,
-    QGroupBox,
+    QLayout,
     QHBoxLayout,
-    QLabel,
     QLineEdit,
     QMessageBox,
     QPushButton,
+    QScrollArea,
     QVBoxLayout,
     QWidget,
+)
+
+from elite_dangerous_rich_presence.widgets import (
+    PageHeader,
+    SectionCard,
+    ScrollSafeComboBox,
 )
 
 from elite_dangerous_rich_presence.linux_launcher import (
@@ -32,26 +37,43 @@ class EliteDangerousOptions(QWidget):
         self.build_interface()
 
     def build_interface(self):
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(16)
+        outer_layout = QVBoxLayout(self)
+        outer_layout.setContentsMargins(0, 0, 0, 0)
 
-        description = QLabel(
-            "Configure how Elite Dangerous is launched on Linux."
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        layout.setContentsMargins(16, 12, 16, 16)
+        layout.setSpacing(12)
+        layout.setSizeConstraint(
+            QLayout.SizeConstraint.SetMinimumSize
         )
-        description.setWordWrap(True)
-        layout.addWidget(description)
+
+        scroll.setWidget(page)
+        outer_layout.addWidget(scroll)
+
+        layout.addWidget(
+            PageHeader(
+                "Elite Dangerous",
+                "Configure how Elite Dangerous is launched on Linux.",
+            )
+        )
+        layout.addSpacing(4)
 
         # Launch configuration
-        launch_group = QGroupBox("Launch Configuration")
-        launch_layout = QFormLayout(launch_group)
+        launch_group = SectionCard("Launch Configuration")
+        launch_layout = QFormLayout()
+        launch_layout.setContentsMargins(0, 0, 0, 0)
+        launch_layout.setSpacing(10)
+        launch_group.addLayout(launch_layout)
 
-        self.launch_mode = QComboBox()
+        self.launch_mode = ScrollSafeComboBox()
         self.launch_mode.addItem("Steam (Proton)", LaunchMode.STEAM)
         self.launch_mode.addItem("Custom executable", LaunchMode.EXECUTABLE)
-        self.launch_mode.addItem("Epic Games (Unsupported)", LaunchMode.EPIC)
 
-        self.launch_mode.model().item(2).setEnabled(False)
 
         self.launch_mode.setCurrentIndex(
             self.launch_mode.findData(self.config.launch_mode)
@@ -82,9 +104,9 @@ class EliteDangerousOptions(QWidget):
         launch_layout.addRow("Executable:", path_layout)
         launch_layout.addRow("Arguments:", self.arguments_field)
 
-        # Automatic launching
-        behavior_group = QGroupBox("Application Behavior")
-        behavior_layout = QVBoxLayout(behavior_group)
+        # Game launcher
+        game_group = SectionCard("Game Launcher")
+        game_layout = game_group.content
 
         self.auto_launch = QCheckBox(
             "Launch Elite Dangerous when EDRP starts"
@@ -92,19 +114,15 @@ class EliteDangerousOptions(QWidget):
         self.auto_launch.setChecked(self.config.auto_launch)
         self.auto_launch.toggled.connect(self.save_auto_launch)
 
-        behavior_layout.addWidget(self.auto_launch)
-
-        # Manual launching
-        game_group = QGroupBox("Game Launcher")
-        game_layout = QVBoxLayout(game_group)
+        game_layout.addWidget(self.auto_launch)
 
         self.launch_button = QPushButton("Launch Elite Dangerous")
+        self.launch_button.setObjectName("primaryButton")
         self.launch_button.clicked.connect(self.launch_game)
 
         game_layout.addWidget(self.launch_button)
 
         layout.addWidget(launch_group)
-        layout.addWidget(behavior_group)
         layout.addWidget(game_group)
         layout.addStretch()
 

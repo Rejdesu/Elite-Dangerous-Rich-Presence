@@ -1,3 +1,6 @@
+# ruff: noqa: E402
+# Bootstrap logging must initialize before application imports.
+
 import asyncio
 import sys
 
@@ -15,6 +18,7 @@ from PySide6.QtWidgets import QApplication
 from qasync import QEventLoop
 
 from elite_dangerous_rich_presence import __version__
+from elite_dangerous_rich_presence.theme import apply_theme
 from elite_dangerous_rich_presence.activity_tracking import ActivityTracker
 from elite_dangerous_rich_presence.app_state import AppState
 from elite_dangerous_rich_presence.discord_connection import DiscordConnection
@@ -217,6 +221,7 @@ def main():
     try:
         app = QApplication(sys.argv)
         app.setApplicationName("Elite Dangerous Rich Presence")
+        apply_theme(app)
 
         loop = QEventLoop(app)
         asyncio.set_event_loop(loop)

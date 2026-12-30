@@ -160,7 +160,6 @@ Settings are stored separately from the executable and persist between applicati
 ```bash
 git clone https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence.git
 cd Elite-Dangerous-Rich-Presence
-git checkout linux-port
 ```
 
 ### Install dependencies

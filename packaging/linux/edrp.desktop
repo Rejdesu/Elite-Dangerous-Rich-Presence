@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Elite Dangerous Rich Presence
+Comment=Discord Rich Presence integration for Elite Dangerous
+Exec=edrp
+Icon=edrp
+Terminal=false
+Categories=Game;
+StartupNotify=true

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+    <id>io.github.rejdesu.edrp</id>
+    <name>Elite Dangerous Rich Presence</name>
+    <summary>Discord Rich Presence integration for Elite Dangerous</summary>
+
+    <metadata_license>CC0-1.0</metadata_license>
+    <project_license>MIT</project_license>
+
+    <description>
+        <p>
+            Display your Elite Dangerous activity on Discord with
+            automatic journal discovery, ship artwork, activity timers,
+            and configurable Rich Presence settings.
+        </p>
+        <p>
+            The Linux edition supports Steam Proton, system tray
+            integration, and a graphical settings interface.
+        </p>
+    </description>
+
+    <developer id="io.github.rejdesu">
+        <name>Rejdesu</name>
+    </developer>
+
+    <launchable type="desktop-id">io.github.rejdesu.edrp.desktop</launchable>
+
+    <url type="homepage">https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence</url>
+    <url type="bugtracker">https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence/issues</url>
+
+    <content_rating type="oars-1.1"/>
+</component>

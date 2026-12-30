@@ -1,0 +1,97 @@
+name: Missing or Incorrect Vessel
+description: Report missing or incorrect vessel names and artwork.
+title: "[Vessel]: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form to report missing or incorrect vessel information
+        displayed in Elite Dangerous Rich Presence.
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Vessel category
+      options:
+        - Ship
+        - Suit
+        - SRV
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: issue-type
+    attributes:
+      label: Issue type
+      multiple: true
+      options:
+        - Missing name
+        - Incorrect name
+        - Missing artwork
+        - Incorrect artwork
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Application version
+      placeholder: "1.0.0"
+    validations:
+      required: true
+
+  - type: input
+    id: vessel-name
+    attributes:
+      label: Vessel name
+      description: The correct name displayed in Elite Dangerous.
+      placeholder: "Alliance Challenger"
+    validations:
+      required: true
+
+  - type: input
+    id: internal-name
+    attributes:
+      label: Internal identifier
+      description: The internal name found in the game journal, if known.
+      placeholder: "typex_3"
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Issue description
+      description: Explain what is missing or incorrect.
+    validations:
+      required: true
+
+  - type: textarea
+    id: journal
+    attributes:
+      label: Journal evidence
+      description: |
+        If available, provide a relevant journal event containing the
+        internal identifier and localized name.
+
+        Your journal directory can be found in General settings.
+
+        Remove Frontier IDs, commander names, authentication tokens,
+        and other sensitive information before submitting.
+      render: json
+
+  - type: textarea
+    id: artwork
+    attributes:
+      label: Artwork reference
+      description: |
+        Provide a relevant image or source link, if available.
+        Only submit artwork that can be used with appropriate permission.
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional context
+      description: Include any other relevant information.

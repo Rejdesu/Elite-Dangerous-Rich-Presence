@@ -1,0 +1,144 @@
+name: Bug Report
+description: Report a bug or unexpected application behavior.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting an issue with Elite Dangerous Rich Presence.
+
+        Please provide as much relevant information as possible.
+
+  - type: checkboxes
+    id: preliminary
+    attributes:
+      label: Before submitting
+      options:
+        - label: I have searched for existing issues.
+          required: true
+        - label: I have checked whether a newer release is available.
+          required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Application version
+      description: Available on the About page.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+
+  - type: input
+    id: distribution
+    attributes:
+      label: Linux distribution
+      placeholder: "CachyOS, Ubuntu 24.04, Fedora, etc."
+    validations:
+      required: true
+
+  - type: input
+    id: desktop
+    attributes:
+      label: Desktop environment
+      placeholder: "KDE Plasma, GNOME, Hyprland, etc."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: display-server
+    attributes:
+      label: Display server
+      options:
+        - Wayland
+        - X11
+        - Unknown
+    validations:
+      required: true
+
+  - type: dropdown
+    id: installation
+    attributes:
+      label: Installation method
+      options:
+        - AppImage
+        - Portable archive
+        - Built from source
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: steam
+    attributes:
+      label: Game installation
+      options:
+        - Native Steam
+        - Flatpak Steam
+        - Custom executable
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: discord
+    attributes:
+      label: Discord installation
+      options:
+        - Native package
+        - Flatpak
+        - Snap
+        - Other
+        - Not applicable
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug description
+      description: Clearly describe the problem.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Launch EDRP.
+        2. Open Elite Dangerous.
+        3. Perform an action.
+        4. Observe the issue.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What should have happened?
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Application logs
+      description: |
+        If possible, set the log level to Debug in General settings and reproduce the issue.
+
+        Logs are normally located in:
+        ~/.local/state/edrp/logs/
+
+        Attach the relevant log or paste a relevant excerpt.
+
+        Remove personal information, Frontier IDs, authentication tokens, and other sensitive data before submitting.
+      render: text
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional context
+      description: Include relevant screenshots, sanitized journal excerpts, or other useful information.

@@ -1,0 +1,139 @@
+name: Linux Compatibility Report
+description: Report compatibility with your Linux system.
+title: "[Compatibility]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Help improve Linux compatibility by reporting your experience.
+        Both successful and unsuccessful tests are welcome.
+
+  - type: input
+    id: version
+    attributes:
+      label: Application version
+      placeholder: "1.0.0"
+    validations:
+      required: true
+
+  - type: input
+    id: distribution
+    attributes:
+      label: Linux distribution and version
+      placeholder: "Ubuntu 24.04, CachyOS, Fedora, etc."
+    validations:
+      required: true
+
+  - type: input
+    id: desktop
+    attributes:
+      label: Desktop environment and version
+      placeholder: "KDE Plasma, GNOME, Hyprland, etc."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: display-server
+    attributes:
+      label: Display server
+      options:
+        - Wayland
+        - X11
+        - Unknown
+    validations:
+      required: true
+
+  - type: dropdown
+    id: installation
+    attributes:
+      label: Installation method
+      options:
+        - AppImage
+        - Portable archive
+        - Built from source
+    validations:
+      required: true
+
+  - type: dropdown
+    id: steam
+    attributes:
+      label: Game installation
+      options:
+        - Native Steam
+        - Flatpak Steam
+        - Custom executable
+        - Other
+        - Not tested
+    validations:
+      required: true
+
+  - type: dropdown
+    id: discord
+    attributes:
+      label: Discord installation
+      options:
+        - Native package
+        - Flatpak
+        - Snap
+        - Other
+        - Not tested
+    validations:
+      required: true
+
+  - type: dropdown
+    id: result
+    attributes:
+      label: Overall compatibility
+      options:
+        - Fully functional
+        - Partially functional
+        - Not functional
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: functionality
+    attributes:
+      label: Verified functionality
+      description: Select only features you have successfully tested.
+      options:
+        - label: Application launches successfully
+        - label: Interface displays correctly
+        - label: Automatic journal discovery
+        - label: Game launching
+        - label: Discord connection
+        - label: Rich Presence updates
+        - label: Ship artwork
+        - label: Activity timers
+        - label: System tray integration
+        - label: Settings persistence
+        - label: Automatic Discord reconnection
+        - label: Clean application shutdown
+
+  - type: textarea
+    id: problems
+    attributes:
+      label: Problems encountered
+      description: Describe any failed tests or unexpected behavior.
+
+  - type: textarea
+    id: workarounds
+    attributes:
+      label: Workarounds
+      description: Describe any additional packages or configuration changes needed.
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Application logs
+      description: |
+        Logs are normally located in ~/.local/state/edrp/logs/.
+
+        Remove sensitive information before submitting.
+      render: text
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional context
+      description: Include any other relevant information.

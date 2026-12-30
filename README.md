@@ -1,204 +1,263 @@
-<!-- Improved compatibility of back to top link: See: https://github.com/othneildrew/Best-README-Template/pull/73 -->
-<a name="readme-top"></a>
+ <div align="center">
 
+<img src="packaging/linux/edrp.png" alt="EDRP Logo" width="100">
 
-<!-- PROJECT SHIELDS -->
-<!--
-*** I'm using markdown "reference style" links for readability.
-*** Reference links are enclosed in brackets [ ] instead of parentheses ( ).
-*** See the bottom of this document for the declaration of the reference variables
-*** for contributors-url, forks-url, etc. This is an optional, concise syntax you may use.
-*** https://www.markdownguide.org/basic-syntax/#reference-style-links
--->
-[![Contributors][contributors-shield]][contributors-url]
-[![Forks][forks-shield]][forks-url]
-[![Stargazers][stars-shield]][stars-url]
-[![Issues][issues-shield]][issues-url]
-[![MIT License][license-shield]][license-url]
+# Elite Dangerous Rich Presence
 
+**Linux Edition**
 
+A native Linux desktop application that displays your Elite Dangerous activity through Discord Rich Presence.
 
-<!-- PROJECT LOGO -->
-<!-- <br />
-<div align="center">
-  <a href="https://github.com/VeeLume/Elite-Dangerous-Rich-Presence">
-    <img src="images/logo.png" alt="Logo" width="80" height="80">
-  </a>
--->
+[![Platform](https://img.shields.io/badge/Platform-Linux-FCC624?logo=linux&logoColor=black)](https://www.kernel.org/)
+[![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Qt](https://img.shields.io/badge/GUI-PySide6-41CD52?logo=qt&logoColor=white)](https://www.qt.io/qt-for-python)
+[![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
-<h3 align="center">Elite Dangerous Rich Presence</h3>
+[Releases](https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence/releases) · [Report a Bug](https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence/issues) · [Request a Feature](https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence/issues)
 
-  <p align="center">
-    A standalone Discord Rich Presence application which hides in the System Tray.
-    <br />
-    <a href="https://github.com/VeeLume/Elite-Dangerous-Rich-Presence/blob/master/README.md"><strong>Explore the docs »</strong></a>
-    <br />
-    <br />
-    <a href="https://github.com/VeeLume/Elite-Dangerous-Rich-Presence/issues">Report Bug</a>
-    ·
-    <a href="https://github.com/VeeLume/Elite-Dangerous-Rich-Presence/issues">Request Feature</a>
-  </p>
+<img src="images/overview.png" alt="EDRP Overview" width="750">
+
 </div>
 
+## About
 
+Elite Dangerous Rich Presence (EDRP) monitors your in-game journal and automatically updates your Discord activity as you explore the galaxy.
 
-<!-- TABLE OF CONTENTS -->
+Originally developed by [VeeLume](https://github.com/VeeLume), this fork brings EDRP to Linux with a redesigned interface, Steam Proton integration, improved Rich Presence functionality and standalone Linux packaging.
+
+## Features
+
+- Native desktop interface powered by PySide6.
+- Automatic Steam Proton journal discovery across multiple Steam libraries.
+- Manual journal directory selection.
+- Live Discord Rich Presence preview.
+- Dynamic location, activity, commander and vessel information.
+- Dynamic ship artwork.
+- Session-based and activity-based elapsed timers.
+- Game mode and party size information.
+- Two configurable Discord Rich Presence buttons.
+- Automatic Discord reconnection.
+- System tray integration.
+- Steam and custom executable launching.
+- Optional automatic game launching and application closing.
+- Automatic update checking.
+- Persistent settings and rotating application logs.
+
+## Screenshots
+
 <details>
-  <summary>Table of Contents</summary>
-  <ol>
-    <li>
-      <a href="#about-the-project">About The Project</a>
-      <ul>
-        <li><a href="#built-with">Built With</a></li>
-      </ul>
-    </li>
-    <li>
-      <a href="#getting-started">Getting Started</a>
-      <ul>
-        <li><a href="#prerequisites">Prerequisites</a></li>
-        <li><a href="#installation">Installation</a></li>
-      </ul>
-    </li>
-    <li><a href="#usage">Usage</a></li>
-    <li><a href="#roadmap">Roadmap</a></li>
-    <li><a href="#contributing">Contributing</a></li>
-    <li><a href="#license">License</a></li>
-    <li><a href="#contact">Contact</a></li>
-    <li><a href="#acknowledgments">Acknowledgments</a></li>
-  </ol>
+<summary>View application screenshots</summary>
+
+### General
+
+<img src="images/general.png" alt="General Settings" width="750">
+
+### Rich Presence
+
+<img src="images/rich-presence.png" alt="Rich Presence Settings" width="750">
+
+### Elite Dangerous
+
+<img src="images/elite-dangerous.png" alt="Elite Dangerous Settings" width="750">
+
+### About
+
+<img src="images/about.png" alt="About EDRP" width="750">
+
 </details>
 
+## System Requirements
 
+| Component | Requirement |
+| --- | --- |
+| Operating system | 64-bit Linux |
+| Architecture | x86_64 |
+| System libraries | glibc 2.38 or newer |
+| Game | Elite Dangerous |
+| Game launcher | Steam with Proton, or a compatible custom executable |
+| Discord | Desktop client with Rich Presence support |
+| Display server | Wayland or X11 |
 
-<!-- ABOUT THE PROJECT -->
-## About The Project
-<p align="middle">
-  <img src="https://github.com/VeeLume/Elite-Dangerous-Rich-Presence/blob/master/images/presence.jpg?raw=true">
-  <img src="https://github.com/VeeLume/Elite-Dangerous-Rich-Presence/blob/master/images/settings.png?raw=true" height=600px>
-</p>
+The packaged application is built using Ubuntu 24.04 and tested on CachyOS with KDE Plasma and Wayland.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+Other compatible Linux distributions may work but have not been individually tested.
 
+## Installation
 
+When Linux release packages are available, they can be obtained from the [Releases](https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence/releases) page.
 
-### Built With
+### AppImage
 
-* [![pypresence][pypresence]][pypresence-url]
-* [![flet][flet]][flet-url]
+The AppImage is the simplest way to run EDRP without installing Python or its dependencies manually.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+Make the downloaded AppImage executable:
 
+```bash
+chmod +x EDRP-*-x86_64.AppImage
+```
 
+Launch it:
 
-<!-- GETTING STARTED -->
-## Getting Started
+```bash
+./EDRP-*-x86_64.AppImage
+```
 
-To only use the app, unpack the latest release and run the Elite Dangerous Rich Presence.exe. To keep your settings between updates copy the settings.json file.
+If your distribution does not provide the required FUSE support, the AppImage can also be extracted and executed using:
 
-If you want to modify and build your own app, then follow the installation and usage guide.
+```bash
+./EDRP-*-x86_64.AppImage --appimage-extract-and-run
+```
+
+### Portable Archive
+
+Extract the downloaded archive:
+
+```bash
+tar -xzf EDRP-*-x86_64.tar.gz
+```
+
+Launch the application:
+
+```bash
+./EDRP/edrp
+```
+
+Neither package requires root privileges to run.
+
+## Usage
+
+1. Open the Discord desktop application.
+2. Launch EDRP.
+3. Verify that your Elite Dangerous journal directory has been detected.
+4. Launch Elite Dangerous through Steam or EDRP.
+5. Enter the game.
+
+Your Discord Rich Presence will update automatically as you play.
+
+Closing the EDRP window minimizes the application to the system tray when tray support is available. To exit completely, select **Quit** from the tray menu.
+
+## Configuration
+
+EDRP follows the XDG Base Directory specification for storing configuration and application state.
+
+| Data | Default location |
+| --- | --- |
+| Settings | `~/.config/edrp/settings.json` |
+| Logs | `~/.local/state/edrp/logs/` |
+
+Settings are stored separately from the executable and persist between application updates.
+
+## Development
 
 ### Prerequisites
 
-* [uv](https://docs.astral.sh/uv/#getting-started)
-  ```powershell
-  powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
-  ```
+- Git
+- [uv](https://docs.astral.sh/uv/)
+- Python 3.12, managed through uv
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+### Clone the repository
 
+```bash
+git clone https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence.git
+cd Elite-Dangerous-Rich-Presence
+git checkout linux-port
+```
 
+### Install dependencies
 
-<!-- USAGE EXAMPLES -->
-## Usage
+```bash
+uv sync --locked
+```
 
-<!-- Use this space to show useful examples of how a project can be used. Additional screenshots, code examples and demos work well in this space. You may also link to more resources. -->
+### Run from source
 
-To run the app without building an executable:
-```powershell
+```bash
 uv run python -m elite_dangerous_rich_presence
 ```
-To build the executable:
-```powershell
-./build.bat
+
+### Code quality
+
+Check the Python source code:
+
+```bash
+uv run ruff check .
 ```
 
-<!-- _For more examples, please refer to the [Documentation](https://example.com)_ -->
+Check formatting:
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+```bash
+uv run ruff format --check .
+```
 
+## Building
 
+### Standalone executable
 
-<!-- ROADMAP -->
-## Roadmap
+Build a standalone Linux application using PyInstaller:
 
-There are currently no features planned, if you have a feature that is missing please [open an issue](https://github.com/VeeLume/Elite-Dangerous-Rich-Presence/issues)
+```bash
+uv run pyinstaller --clean --noconfirm edrp-linux.spec
+```
 
-See the [open issues](https://github.com/VeeLume/Elite-Dangerous-Rich-Presence/issues) for a full list of proposed features (and known issues).
+The executable and its dependencies will be generated in:
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+```text
+dist/EDRP/
+```
 
+### Linux packages
 
+The repository includes scripts for building AppImage and portable archive packages.
 
-<!-- CONTRIBUTING -->
+The recommended build environment uses Ubuntu 24.04 through Docker to improve compatibility across Linux distributions.
+
+The Docker build requires Docker, the pinned AppImageTool binary and the pinned AppImage runtime. Their expected checksums and default locations are defined in `packaging/linux/build-docker.sh`.
+
+```bash
+bash packaging/linux/build-docker.sh
+```
+
+Generated packages are available in:
+
+```text
+build/ubuntu-workspace/dist/
+```
+
+The build also generates SHA-256 checksums for the packaged files.
+
+## Known Limitations
+
+- Native Steam and Discord installations have been tested. Flatpak and Snap configurations have not been fully verified.
+- Multiplayer party tracking has not been fully tested with other players.
+- Epic Games launcher integration is not tested.
+- Some vessels and equipment may use fallback artwork.
+- System tray behavior depends on desktop environment support.
+
 ## Contributing
 
-Contributions are what make the open source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
+Bug reports, feature requests and pull requests are welcome.
 
-If you have a suggestion that would make this better, please fork the repo and create a pull request. You can also simply open an issue with the tag "enhancement".
-Don't forget to give the project a star! Thanks again!
+Please include your Linux distribution, desktop environment, application version and relevant logs when reporting an issue.
 
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+Remove any sensitive information from logs before sharing them publicly please.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+## Credits
 
+- [VeeLume](https://github.com/VeeLume) — Original developer.
+- [Rejdesu](https://github.com/Rejdesu) — Linux port and continued development.
+- [Elite Dangerous Assets](https://github.com/Venefilyn/EDAssets) — Original project asset resource.
+- Frontier Developments — Elite Dangerous and associated artwork.
 
-
-<!-- LICENSE -->
 ## License
 
-Distributed under the MIT License. See `LICENSE` for more information.
+The application source code is distributed under the [MIT License](LICENSE).
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+Copyright (c) 2019 VeeLume.
 
+Third-party libraries and game artwork remain subject to their respective licenses and usage terms.
 
+### Artwork Attribution
 
-<!-- CONTACT -->
-## Contact
+Elite Dangerous Rich Presence was created using assets and imagery from Elite Dangerous, with the permission of Frontier Developments plc, for non-commercial purposes. It is not endorsed by nor reflects the views or opinions of Frontier Developments and no employee of Frontier Developments was involved in the making of it.
 
-Project Link: [https://github.com/VeeLume/Elite-Dangerous-Rich-Presence](https://github.com/VeeLume/Elite-Dangerous-Rich-Presence)
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-
-
-<!-- ACKNOWLEDGMENTS -->
-## Acknowledgments
-
-* [Best-README-Template](https://github.com/othneildrew/Best-README-Template)
-* [Elite Dangerous Assets](https://github.com/Venefilyn/EDAssets)
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-
-
-<!-- MARKDOWN LINKS & IMAGES -->
-<!-- https://www.markdownguide.org/basic-syntax/#reference-style-links -->
-[contributors-shield]: https://img.shields.io/github/contributors/VeeLume/Elite-Dangerous-Rich-Presence.svg?style=for-the-badge
-[contributors-url]: https://github.com/VeeLume/Elite-Dangerous-Rich-Presence/graphs/contributors
-[forks-shield]: https://img.shields.io/github/forks/VeeLume/Elite-Dangerous-Rich-Presence.svg?style=for-the-badge
-[forks-url]: https://github.com/VeeLume/Elite-Dangerous-Rich-Presence/network/members
-[stars-shield]: https://img.shields.io/github/stars/VeeLume/Elite-Dangerous-Rich-Presence.svg?style=for-the-badge
-[stars-url]: https://github.com/VeeLume/Elite-Dangerous-Rich-Presence/stargazers
-[issues-shield]: https://img.shields.io/github/issues/VeeLume/Elite-Dangerous-Rich-Presence.svg?style=for-the-badge
-[issues-url]: https://github.com/VeeLume/Elite-Dangerous-Rich-Presence/issues
-[license-shield]: https://img.shields.io/github/license/VeeLume/Elite-Dangerous-Rich-Presence.svg?style=for-the-badge
-[license-url]: https://github.com/VeeLume/Elite-Dangerous-Rich-Presence/blob/master/LICENSE
-[product-screenshot]: images/screenshot.png
-[pypresence]: https://img.shields.io/badge/pypresence-00bb88.svg?style=for-the-badge&logo=discord&logoWidth=20
-[pypresence-url]: https://github.com/qwertyquerty/pypresence
-[flet]: https://img.shields.io/badge/flet-db0f49.svg?style=for-the-badge
-[flet-url]: https://flet.dev/
+See [Artwork Sources](assets/README.md) for additional information.

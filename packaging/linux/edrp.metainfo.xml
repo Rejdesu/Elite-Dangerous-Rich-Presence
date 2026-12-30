@@ -28,5 +28,21 @@
     <url type="homepage">https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence</url>
     <url type="bugtracker">https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence/issues</url>
 
+    <releases>
+        <release version="1.0.0" date="2026-12-29" type="stable">
+            <description>
+                <p>Initial release of the Linux edition.</p>
+                <ul>
+                    <li>Native PySide6 desktop interface.</li>
+                    <li>Automatic Steam Proton journal discovery.</li>
+                    <li>Redesigned Discord Rich Presence integration.</li>
+                    <li>Live presence preview and improved ship artwork.</li>
+                    <li>Session and activity timers.</li>
+                    <li>AppImage and portable archive packaging.</li>
+                </ul>
+            </description>
+        </release>
+    </releases>
+
     <content_rating type="oars-1.1"/>
 </component>

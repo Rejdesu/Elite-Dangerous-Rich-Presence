@@ -1,0 +1,64 @@
+# Changelog
+
+All notable changes to the Linux edition of Elite Dangerous Rich Presence are documented in this file.
+
+This project follows [Semantic Versioning](https://semver.org/).
+
+## [1.0.0] - 2026-12-29
+
+Initial release of the Linux edition, based on the original Elite Dangerous Rich Presence project by VeeLume.
+
+### Added
+
+- Native Linux desktop interface using PySide6.
+- Automatic Steam Proton journal discovery across multiple Steam libraries.
+- Manual journal directory selection.
+- Linux-compatible game and launcher process detection.
+- Steam and custom executable launching.
+- Native system tray integration.
+- Live Discord Rich Presence preview.
+- Session-based and activity-based elapsed timers.
+- Two configurable Rich Presence buttons.
+- Native Discord party size integration.
+- Automatic Discord reconnection.
+- Automatic update checking with desktop notifications.
+- XDG-compliant configuration and log directories.
+- Atomic settings storage and configuration recovery.
+- Rotating application logs.
+- Standalone Linux executable packaging.
+- AppImage and portable archive packaging.
+- Ubuntu-based Docker build environment.
+- Automated package generation and SHA-256 checksums.
+
+### Changed
+
+- Replaced the Flet interface with a redesigned Qt desktop application.
+- Introduced a unified dark theme and sidebar navigation.
+- Redesigned Overview, General, Rich Presence, Elite Dangerous and About pages.
+- Added animated connection and game status indicators.
+- Redesigned the Discord Rich Presence layout.
+- Improved game mode and party tracking.
+- Updated the vessel database and introduced optimized ship artwork.
+- Improved journal monitoring and session lifecycle handling.
+- Standardized Python formatting and linting using Ruff.
+- Rewrote project documentation and updated application screenshots.
+- Established independent versioning for the Linux edition.
+
+### Fixed
+
+- Windows-specific process detection and journal path incompatibilities.
+- Discord connection recovery following client restarts.
+- Shared asynchronous event loop shutdown handling.
+- Missing and invalid configuration path recovery.
+- Rich Presence clearing when the game session ends.
+- Application startup behavior when system tray support is unavailable.
+
+### Known Limitations
+
+- Flatpak and Snap compatibility has not been fully verified.
+- Multiplayer party tracking requires additional real-world testing.
+- Epic Games launcher integration is not tested.
+- Some vessels and equipment use fallback artwork.
+- System tray functionality depends on desktop environment support.
+
+[1.0.0]: https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence/releases/tag/v1.0.0

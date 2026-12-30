@@ -62,7 +62,7 @@ wheels = [
 
 [[package]]
 name = "elite-dangerous-rich-presence"
-version = "5.10"
+version = "1.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "dbus-next" },

@@ -106,7 +106,7 @@ class AboutOptions(QWidget):
         links.addWidget(
             self.link(
                 "Linux fork",
-                "https://github.com/Rejdesu/" "Elite-Dangerous-Rich-Presence",
+                "https://github.com/Rejdesu/" "Elite-Dangerous-Rich-Presence-Linux",
             )
         )
 

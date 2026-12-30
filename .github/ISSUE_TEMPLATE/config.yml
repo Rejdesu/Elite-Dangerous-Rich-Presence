@@ -1,8 +1,8 @@
 blank_issues_enabled: true
 contact_links:
   - name: Documentation
-    url: https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence#readme
+    url: https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence-Linux#readme
     about: Installation, configuration, usage, and troubleshooting information.
   - name: Latest Release
-    url: https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence/releases/latest
+    url: https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence-Linux/releases/latest
     about: Download the latest version and review release notes.

@@ -25,8 +25,8 @@
 
     <launchable type="desktop-id">io.github.rejdesu.edrp.desktop</launchable>
 
-    <url type="homepage">https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence</url>
-    <url type="bugtracker">https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence/issues</url>
+    <url type="homepage">https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence-Linux</url>
+    <url type="bugtracker">https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence-Linux/issues</url>
 
     <releases>
         <release version="1.0.0" date="2026-12-29" type="stable">

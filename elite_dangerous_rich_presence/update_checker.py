@@ -8,7 +8,7 @@ from packaging.version import InvalidVersion, Version
 from elite_dangerous_rich_presence import __version__
 
 
-REPOSITORY = "Rejdesu/Elite-Dangerous-Rich-Presence"
+REPOSITORY = "Rejdesu/Elite-Dangerous-Rich-Presence-Linux"
 
 LATEST_RELEASE_URL = f"https://github.com/{REPOSITORY}/releases/latest"
 

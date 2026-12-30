@@ -61,4 +61,4 @@ Initial release of the Linux edition, based on the original Elite Dangerous Rich
 - Some vessels and equipment use fallback artwork.
 - System tray functionality depends on desktop environment support.
 
-[1.0.0]: https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence/releases/tag/v1.0.0
+[1.0.0]: https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence-Linux/releases/tag/v1.0.0

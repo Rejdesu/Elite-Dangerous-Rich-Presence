@@ -13,7 +13,7 @@ A native Linux desktop application that displays your Elite Dangerous activity t
 [![Qt](https://img.shields.io/badge/GUI-PySide6-41CD52?logo=qt&logoColor=white)](https://www.qt.io/qt-for-python)
 [![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
-[Releases](https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence/releases) · [Report a Bug](https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence/issues) · [Request a Feature](https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence/issues)
+[Releases](https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence-Linux/releases) · [Report a Bug](https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence-Linux/issues) · [Request a Feature](https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence-Linux/issues)
 
 <img src="images/overview.png" alt="EDRP Overview" width="750">
 
@@ -84,7 +84,7 @@ Other compatible Linux distributions may work but have not been individually tes
 
 ## Installation
 
-When Linux release packages are available, they can be obtained from the [Releases](https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence/releases) page.
+When Linux release packages are available, they can be obtained from the [Releases](https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence-Linux/releases) page.
 
 ### AppImage
 
@@ -158,8 +158,8 @@ Settings are stored separately from the executable and persist between applicati
 ### Clone the repository
 
 ```bash
-git clone https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence.git
-cd Elite-Dangerous-Rich-Presence
+git clone https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence-Linux.git
+cd Elite-Dangerous-Rich-Presence-Linux
 ```
 
 ### Install dependencies

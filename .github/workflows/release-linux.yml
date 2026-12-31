@@ -1,0 +1,134 @@
+name: EDRP v1.0.1 Linux release
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - .github/workflows/release-linux.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: edrp-v1.0.1-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'Rejdesu/Elite-Dangerous-Rich-Presence-Linux' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      VERSION: '1.0.1'
+      TAG: v1.0.1
+      UV_PYTHON: '3.12.16'
+      QT_QPA_PLATFORM: offscreen
+
+    steps:
+      - name: Check out approved source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Verify version and release does not already exist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(python3 -c 'from elite_dangerous_rich_presence import __version__; print(__version__)')" = "$VERSION"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; refusing to overwrite it."
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            echo "Tag $TAG already exists; refusing to overwrite it."
+            exit 1
+          fi
+
+      - name: Run regression tests in pinned Ubuntu build environment
+        run: |
+          set -euo pipefail
+          sudo docker build --tag edrp-builder:ubuntu24.04 --file packaging/linux/Dockerfile packaging/linux/
+          sudo docker run --rm \
+            --user "$(id -u):$(id -g)" \
+            --mount "type=bind,source=$PWD,target=/workspace" \
+            --env HOME=/tmp/edrp-test-home \
+            --env UV_PYTHON="$UV_PYTHON" \
+            --env QT_QPA_PLATFORM=offscreen \
+            --workdir /workspace \
+            edrp-builder:ubuntu24.04 bash -c '
+              set -euo pipefail
+              mkdir -p "$HOME"
+              uv python install "$UV_PYTHON"
+              uv sync --locked --python "$UV_PYTHON"
+              uv run --locked python -m unittest discover -s tests -v
+            '
+
+      - name: Download checksum-pinned AppImage tools
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.local/bin" "$HOME/.local/share/edrp-build"
+          curl --fail --location --retry 3 -o "$HOME/.local/bin/appimagetool" \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          curl --fail --location --retry 3 -o "$HOME/.local/share/edrp-build/runtime-x86_64" \
+            https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64
+          printf '%s  %s\n' e8c1169c4af66c3184d7ee110713d4be04befe671fa358e2c1591ee840553b03 "$HOME/.local/bin/appimagetool" | sha256sum -c -
+          printf '%s  %s\n' 617aa77314d57c8b8e4fae9c3f0b35af7b30d5529cb69e98f64f92510ed98a46 "$HOME/.local/share/edrp-build/runtime-x86_64" | sha256sum -c -
+          chmod 755 "$HOME/.local/bin/appimagetool"
+
+      - name: Build and verify release packages
+        run: |
+          set -euo pipefail
+          bash packaging/linux/build-docker.sh
+          cd build/ubuntu-workspace/dist
+          sha256sum -c SHA256SUMS
+          test -s "EDRP-$VERSION-x86_64.AppImage"
+          test -s "EDRP-$VERSION-x86_64.tar.gz"
+          gzip -t "EDRP-$VERSION-x86_64.tar.gz"
+          tar -tzf "EDRP-$VERSION-x86_64.tar.gz" > "$RUNNER_TEMP/edrp-tar-contents"
+          grep -Fx 'EDRP/edrp' "$RUNNER_TEMP/edrp-tar-contents"
+          mkdir -p "$RUNNER_TEMP/edrp-appimage-check"
+          appimage="$PWD/EDRP-$VERSION-x86_64.AppImage"
+          cd "$RUNNER_TEMP/edrp-appimage-check"
+          "$appimage" --appimage-extract >/dev/null
+          test -x squashfs-root/AppRun
+          test -x squashfs-root/usr/bin/edrp
+
+      - name: Upload draft, verify downloads, and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          dist="$PWD/build/ubuntu-workspace/dist"
+          notes="$RUNNER_TEMP/edrp-release-notes.md"
+          cat > "$notes" <<'NOTES'
+          ## EDRP v1.0.1
+
+          A maintenance release addressing Rich Presence issues after death and respawning.
+
+          ### Fixed
+
+          - Game mode, commander information, and party size disappearing after respawning.
+          - Insurance rebuy screen music incorrectly resetting the session.
+          - Rich Presence settings failing to restore missing information after respawning.
+
+          ### Added
+
+          - Rebuy Screen and Respawning activity states.
+          - Regression tests for death, respawning, party tracking, and session transitions.
+
+          No configuration changes are required when upgrading from v1.0.0.
+          NOTES
+          gh release create "$TAG" \
+            "$dist/EDRP-$VERSION-x86_64.AppImage" \
+            "$dist/EDRP-$VERSION-x86_64.tar.gz" \
+            "$dist/SHA256SUMS" \
+            --draft --target "$GITHUB_SHA" --title "EDRP $TAG" --notes-file "$notes"
+          verify="$RUNNER_TEMP/edrp-release-verification"
+          mkdir -p "$verify"
+          gh release download "$TAG" --dir "$verify"
+          cmp "$dist/SHA256SUMS" "$verify/SHA256SUMS"
+          (cd "$verify" && sha256sum -c SHA256SUMS)
+          gh release view "$TAG" --json assets,isDraft --jq '.isDraft and (([.assets[].name] | sort) == ["EDRP-1.0.1-x86_64.AppImage","EDRP-1.0.1-x86_64.tar.gz","SHA256SUMS"])' | grep -Fx true
+          gh release edit "$TAG" --draft=false --latest

@@ -72,6 +72,8 @@ def get_vessel_image(identifier: str | None) -> str:
 class Status(Enum):
     LAUNCHER = auto()
     MAIN_MENU = auto()
+    REBUY = auto()
+    RESPAWNING = auto()
     DOCKED = auto()
     NORMAL_SPACE = auto()
     SUPERCRUISE = auto()
@@ -101,6 +103,7 @@ class EventProcessor:
         self.reset_state()
 
     def reset_state(self):
+        self.awaiting_rebuy = False
         self.starsystem = "Launcher"
         self.body = None
         self.status = Status.LAUNCHER
@@ -115,6 +118,14 @@ class EventProcessor:
         self.legacy = False
 
     async def __call__(self, event: dict[str, Any]):
+        # The rebuy screen uses the main menu music without ending the session.
+        if (
+            self.awaiting_rebuy
+            and event.get("event") == "Music"
+            and event.get("MusicTrack") == "MainMenu"
+        ):
+            return
+
         self.party.process(event)
 
         match event:
@@ -174,6 +185,20 @@ class EventProcessor:
 
                 self.cmdr = cmdr
                 self.game_mode = gamemode
+                self.awaiting_rebuy = event.get("StartDead") is True
+
+                if self.awaiting_rebuy:
+                    self.status = Status.REBUY
+                elif self.status in {Status.REBUY, Status.RESPAWNING}:
+                    self.status = Status.MAIN_MENU
+
+            case {"event": "Died"}:
+                self.awaiting_rebuy = True
+                self.status = Status.REBUY
+
+            case {"event": "Resurrect"} if self.awaiting_rebuy:
+                self.awaiting_rebuy = False
+                self.status = Status.RESPAWNING
 
             case {
                 "event": "Powerplay",
@@ -434,6 +459,8 @@ class EventProcessor:
 
         if conf.activity:
             activities = {
+                Status.REBUY: "Rebuy Screen",
+                Status.RESPAWNING: "Respawning",
                 Status.DOCKED: "Docked",
                 Status.NORMAL_SPACE: "Normal Space",
                 Status.SUPERCRUISE: "Supercruise",

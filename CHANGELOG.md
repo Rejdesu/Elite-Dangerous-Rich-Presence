@@ -4,6 +4,19 @@ All notable changes to the Linux edition of Elite Dangerous Rich Presence are do
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-31
+
+### Fixed
+
+- Preserve game mode, commander information, and party tracking after death and respawning.
+- Prevent insurance rebuy screen music from being mistaken for a return to the main menu.
+- Restore Rich Presence setting behavior after respawning.
+
+### Added
+
+- Rebuy Screen and Respawning activity states.
+- Regression tests for death, respawning, party tracking, and session transitions.
+
 ## [1.0.0] - 2026-12-29
 
 Initial release of the Linux edition, based on the original Elite Dangerous Rich Presence project by VeeLume.
@@ -61,4 +74,5 @@ Initial release of the Linux edition, based on the original Elite Dangerous Rich
 - Some vessels and equipment use fallback artwork.
 - System tray functionality depends on desktop environment support.
 
+[1.0.1]: https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence-Linux/releases/tag/v1.0.1
 [1.0.0]: https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence-Linux/releases/tag/v1.0.0

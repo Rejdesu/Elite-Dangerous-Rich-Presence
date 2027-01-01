@@ -454,10 +454,11 @@ class EventProcessor:
         if not flags & ON_FOOT:
             # Embark and other journal transitions own the vehicle state.
             return
-        if flags & ON_FOOT_SOCIAL_SPACE:
-            self.status = Status.ON_FOOT_CONCOURSE
-        elif flags & ON_FOOT_IN_HANGAR:
+        # Hangars can also report the broader social space flag.
+        if flags & ON_FOOT_IN_HANGAR:
             self.status = Status.ON_FOOT_HANGAR
+        elif flags & ON_FOOT_SOCIAL_SPACE:
+            self.status = Status.ON_FOOT_CONCOURSE
         elif flags & ON_FOOT_IN_STATION:
             self.status = Status.ON_FOOT_STATION
         elif flags & ON_FOOT_ON_PLANET:

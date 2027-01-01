@@ -25,6 +25,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 - Prevented suit changes from overwriting the current ship.
 - Correctly recognize on-foot station locations even when reported as docked.
 - Ignore stale on-foot status snapshots after journal transitions.
+- Prioritize hangar detection when Odyssey reports both hangar and social space flags.
 
 ## [1.1.0] - 2026-12-31
 

@@ -108,6 +108,36 @@ class OnFootTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.processor.ship, "mandalay")
         self.assertEqual(self.processor.suit, "explorationsuit_class1")
 
+    async def test_live_station_flags_hangar_takes_priority(self):
+        # Real Odyssey Status.json observations at Ray Gateway.
+        # Both location bits can be set while walking in the hangar.
+        await self.flags(90121)
+        self.assert_activity("Docked", "mandalay.webp")
+        await self.disembark()
+        await self.flags(90121)
+        self.assert_activity("In Hangar", "mandalay.webp")
+        await self.flags(81929, LAST)
+        self.assert_activity("In Concourse", "concourse.webp")
+        await self.flags(90121, LAST)
+        self.assert_activity("In Hangar", "mandalay.webp")
+        await self.send("Embark", LAST, OnStation=True, StationName="Galileo", Taxi=False)
+        await self.flags(90121, LAST)
+        self.assert_activity("Docked", "mandalay.webp")
+
+    async def test_live_station_flags_on_foot_restart(self):
+        await self.send("Fileheader", gameversion="4.0", build="test")
+        await self.send(
+            "LoadGame", Commander="Test", Ship="explorationsuit_class1", GameMode="Solo"
+        )
+        await self.send(
+            "Location", ENTERED, StarSystem="Sol", Docked=True, OnFoot=True,
+            StationName="Galileo", BodyType="Station",
+        )
+        await self.flags(90121)
+        self.assert_activity("In Hangar", "logo_large.png")
+        await self.flags(81929, LAST)
+        self.assert_activity("In Concourse", "concourse.webp")
+
     async def test_planet_and_srv_transitions(self):
         await self.send("Undocked")
         self.assert_activity("In Normal Space", "mandalay.webp")

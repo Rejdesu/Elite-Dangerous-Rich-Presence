@@ -18,6 +18,8 @@ jobs:
     env:
       VERSION: '1.2.0'
       TAG: v1.2.0
+      DRAFT_ID: '506942494'
+      OLD_DRAFT_SHA: dbfac533369de4c7d34c9e4611bdfd46fe5dcaa8
       UV_PYTHON: '3.12.16'
       QT_QPA_PLATFORM: offscreen
 
@@ -28,16 +30,15 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      - name: Verify version and release does not already exist
+      - name: Verify version and approved unpublished draft
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           test "$(python3 -c 'from elite_dangerous_rich_presence import __version__; print(__version__)')" = "$VERSION"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG already exists; refusing to overwrite it."
-            exit 1
-          fi
+          gh api "repos/$GITHUB_REPOSITORY/releases/$DRAFT_ID" |
+            jq -e --arg tag "$TAG" --arg sha "$OLD_DRAFT_SHA" \
+              '.draft == true and .tag_name == $tag and .target_commitish == $sha' >/dev/null
           if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
             echo "Tag $TAG already exists; refusing to overwrite it."
             exit 1
@@ -128,24 +129,24 @@ jobs:
         run: |
           set -euo pipefail
           dist="$PWD/build/ubuntu-workspace/dist"
-          notes="$RUNNER_TEMP/edrp-release-notes.md"
-          cat > "$notes" <<'NOTES'
-          ## EDRP v1.2.0
-
-          - Dedicated On Foot, In Concourse and In Hangar presence states.
-          - Custom on-foot and concourse artwork, with current ship artwork in hangars.
-          - Standardized activity names and separate ship and suit tracking.
-          - Live Odyssey Status.json detection and regression coverage.
-          NOTES
-          gh release create "$TAG" \
+          gh api "repos/$GITHUB_REPOSITORY/releases/$DRAFT_ID" |
+            jq -e --arg tag "$TAG" --arg sha "$OLD_DRAFT_SHA" \
+              '.draft == true and .tag_name == $tag and .target_commitish == $sha' >/dev/null
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            echo "Tag $TAG already exists; refusing to overwrite it."
+            exit 1
+          fi
+          gh release upload "$TAG" --clobber \
             "$dist/EDRP-$VERSION-x86_64.AppImage" \
             "$dist/EDRP-$VERSION-x86_64.tar.gz" \
-            "$dist/SHA256SUMS" \
-            --draft --target "$GITHUB_SHA" --title "EDRP $TAG" --notes-file "$notes"
+            "$dist/SHA256SUMS"
           verify="$RUNNER_TEMP/edrp-release-verification"
           mkdir -p "$verify"
           gh release download "$TAG" --dir "$verify"
           cmp "$dist/SHA256SUMS" "$verify/SHA256SUMS"
           (cd "$verify" && sha256sum -c SHA256SUMS)
           gh release view "$TAG" --json assets,isDraft --jq '.isDraft and (([.assets[].name] | sort) == ["EDRP-1.2.0-x86_64.AppImage","EDRP-1.2.0-x86_64.tar.gz","SHA256SUMS"])' | grep -Fx true
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$DRAFT_ID" \
+            -f target_commitish="$GITHUB_SHA" -F draft=true |
+            jq -e --arg sha "$GITHUB_SHA" '.draft == true and .target_commitish == $sha' >/dev/null
           echo "Verified draft release $TAG is ready for maintainer testing and approval."

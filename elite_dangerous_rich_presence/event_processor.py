@@ -7,6 +7,14 @@ from elite_dangerous_rich_presence.asset_manager import AssetManager
 from elite_dangerous_rich_presence.party_tracking import PartyTracker
 from elite_dangerous_rich_presence.settings_config import settings
 from elite_dangerous_rich_presence.util import iso_to_unix
+from elite_dangerous_rich_presence.status_reader import (
+    ON_FOOT,
+    ON_FOOT_IN_HANGAR,
+    ON_FOOT_IN_STATION,
+    ON_FOOT_ON_PLANET,
+    ON_FOOT_SOCIAL_SPACE,
+    status_timestamp,
+)
 
 
 class Status(Enum):
@@ -21,6 +29,16 @@ class Status(Enum):
     SRV = auto()
     ON_FOOT_STATION = auto()
     ON_FOOT_PLANET = auto()
+    ON_FOOT_CONCOURSE = auto()
+    ON_FOOT_HANGAR = auto()
+
+
+ON_FOOT_STATES = {
+    Status.ON_FOOT_STATION,
+    Status.ON_FOOT_PLANET,
+    Status.ON_FOOT_CONCOURSE,
+    Status.ON_FOOT_HANGAR,
+}
 
 
 class EventProcessor:
@@ -32,6 +50,7 @@ class EventProcessor:
     cmdr: str | None = None
     power: str | None = None
     ship: str | None = None
+    suit: str | None = None
     srv: str | None = None
     multicrew_mode: str | None = None
     multicrew_size: int = 0
@@ -53,7 +72,10 @@ class EventProcessor:
         self.cmdr = None
         self.power = None
         self.ship = None
+        self.suit = None
         self.srv = None
+        self._status_floor = None
+        self._last_status_timestamp = None
         self._loadgame_candidate = None
         self.multicrew_mode = None
         self.multicrew_size = 0
@@ -68,7 +90,22 @@ class EventProcessor:
         ):
             return
 
+        if event.get("event") == "Status":
+            self.apply_status(event)
+            return
+
         self.party.process(event)
+        if event.get("event") in {
+            "LoadGame",
+            "Location",
+            "Disembark",
+            "Embark",
+            "DropShipDeploy",
+            "DropShipDeployed",
+        }:
+            if (timestamp := status_timestamp(event)) is not None:
+                self._status_floor = timestamp
+            self._last_status_timestamp = None
 
         match event:
             # Startup and shutdown events
@@ -89,6 +126,7 @@ class EventProcessor:
                 )
 
                 self.reset_state()
+                self._status_floor = status_timestamp(event)
 
                 if game_version.startswith("3.8"):
                     self.legacy = True
@@ -120,7 +158,13 @@ class EventProcessor:
             }:
                 ship = ship.lower()
 
-                if self.assets.active.is_srv(ship):
+                if self._is_suit(ship):
+                    self.suit = ship
+                    self._loadgame_candidate = None
+                elif ship == "adder_taxi":
+                    self.taxi = True
+                    self._loadgame_candidate = None
+                elif self.assets.active.is_srv(ship):
                     self.srv = ship
                     self._loadgame_candidate = None
                 else:
@@ -153,10 +197,11 @@ class EventProcessor:
             case {
                 "event": "Location",
                 "StarSystem": starsystem,
-                "Docked": docked,
                 **data,
             }:
+                docked = data.get("Docked") is True
                 self.starsystem = starsystem
+                self.body = None
 
                 if body := data.get("Body"):
                     self.body = body.replace(starsystem, "")
@@ -164,25 +209,28 @@ class EventProcessor:
                     if data.get("BodyType") == "Station":
                         self.body = f"@ {self.body}"
 
-                if "Taxi" in data and data["Taxi"] is True:
-                    self.taxi = True
-                    self.ship = "adder_taxi"
+                self.taxi = data.get("Taxi") is True
 
                 if "Multicrew" in data and data["Multicrew"] is True:
                     self.multicrew_mode = "Multicrew"
 
-                if docked:
-                    self.status = Status.DOCKED
-                    self.body = f"@ {data['StationName']}"
-                elif data.get("InSRV") is True:
-                    self.status = Status.SRV
-                    self.reconcile_vessel()
-                elif "OnFoot" in data:
-                    if data["BodyType"] == "Planet":
+                if data.get("OnFoot") is True:
+                    self.taxi = False
+                    if data.get("StationName") or data.get("BodyType") == "Station":
+                        self.status = Status.ON_FOOT_STATION
+                        if station := data.get("StationName") or data.get("Body"):
+                            self.body = f"@ {station}"
+                    elif data.get("BodyType") == "Planet":
                         self.status = Status.ON_FOOT_PLANET
                     else:
                         self.status = Status.ON_FOOT_STATION
-                        self.body = f"@ {data['Body']}"
+                elif docked:
+                    self.status = Status.DOCKED
+                    if station := data.get("StationName"):
+                        self.body = f"@ {station}"
+                elif data.get("InSRV") is True:
+                    self.status = Status.SRV
+                    self.reconcile_vessel()
                 else:
                     self.status = Status.NORMAL_SPACE
 
@@ -193,8 +241,9 @@ class EventProcessor:
                 "event": "Loadout",
                 "Ship": ship,
             }:
-                self.ship = ship.lower()
-                self._loadgame_candidate = None
+                if not self.taxi:
+                    self.ship = ship.lower()
+                    self._loadgame_candidate = None
 
             # Docked
             case {
@@ -207,15 +256,11 @@ class EventProcessor:
             case {
                 "event": "Embark",
                 "OnStation": True,
-                "StationName": station,
-                "Taxi": taxi,
             }:
                 self.status = Status.DOCKED
-                self.taxi = taxi
-                self.body = f"@ {station}"
-
-                if taxi:
-                    self.ship = "adder_taxi"
+                self.taxi = event.get("Taxi") is True
+                if station := event.get("StationName"):
+                    self.body = f"@ {station}"
 
             # Supercruise
             case {
@@ -284,13 +329,9 @@ class EventProcessor:
                 "event": "Embark",
                 "OnPlanet": True,
                 "SRV": False,
-                "Taxi": taxi,
             }:
                 self.status = Status.LANDED
-                self.taxi = taxi
-
-                if taxi:
-                    self.ship = "adder_taxi"
+                self.taxi = event.get("Taxi") is True
 
             # SRV
             case {
@@ -308,47 +349,45 @@ class EventProcessor:
                 "SRV": True,
             }:
                 self.status = Status.SRV
+                self.taxi = False
 
             # On foot
             case {"event": "SuitLoadout", "SuitName": suit}:
-                self.ship = suit.lower()
-                self._loadgame_candidate = None
+                self.suit = suit.lower()
 
             # On foot - Station
             case {
                 "event": "Disembark",
                 "OnStation": True,
-                "Taxi": taxi,
             }:
                 self.status = Status.ON_FOOT_STATION
+                if station := event.get("StationName"):
+                    self.body = f"@ {station}"
+                self.taxi = False
 
-                if taxi:
-                    self.taxi = False
-
-            case {
-                "event": "DropShipDeployed",
-                "OnStation": True,
-            }:
+            case (
+                {"event": "DropShipDeployed", "OnStation": True}
+                | {"event": "DropShipDeploy", "OnStation": True}
+            ):
                 self.status = Status.ON_FOOT_STATION
+                self.taxi = False
 
             # On foot - Planet
             case {
                 "event": "Disembark",
                 "OnPlanet": True,
-                "Taxi": taxi,
             }:
                 self.status = Status.ON_FOOT_PLANET
+                if body := event.get("Body"):
+                    self.body = body.replace(self.starsystem, "")
+                self.taxi = False
 
-                if taxi:
-                    self.taxi = False
-
-                # Ship handled by SuitLoadout
-
-            case {
-                "event": "DropShipDeploy",
-                "OnPlanet": True,
-            }:
+            case (
+                {"event": "DropShipDeployed", "OnPlanet": True}
+                | {"event": "DropShipDeploy", "OnPlanet": True}
+            ):
                 self.status = Status.ON_FOOT_PLANET
+                self.taxi = False
 
             # Wing
             case {"event": "WingJoin"} | {"event": "WingAdd"}:
@@ -385,10 +424,55 @@ class EventProcessor:
             case {"event": "CarrierJump", "StarSystem": starsystem}:
                 self.starsystem = starsystem
 
+    def _is_suit(self, identifier):
+        return (
+            identifier in {"suit", "onfoot"}
+            or identifier in self.assets.active.vessels["SUITS"]
+            or identifier.startswith(
+                ("utilitysuit", "explorationsuit", "tacticalsuit", "flightsuit")
+            )
+        )
+
+    def apply_status(self, event):
+        """Refine journal-confirmed on-foot context, never infer hangar from docking."""
+        if self.legacy or self.awaiting_rebuy or self.status not in ON_FOOT_STATES:
+            return
+        timestamp = status_timestamp(event)
+        flags = event.get("Flags2")
+        if (
+            timestamp is None
+            or type(flags) is not int
+            or not 0 <= flags < 2**64
+            or (self._status_floor is not None and timestamp < self._status_floor)
+            or (
+                self._last_status_timestamp is not None
+                and timestamp < self._last_status_timestamp
+            )
+        ):
+            return
+        self._last_status_timestamp = timestamp
+        if not flags & ON_FOOT:
+            # Embark and other journal transitions own the vehicle state.
+            return
+        if flags & ON_FOOT_SOCIAL_SPACE:
+            self.status = Status.ON_FOOT_CONCOURSE
+        elif flags & ON_FOOT_IN_HANGAR:
+            self.status = Status.ON_FOOT_HANGAR
+        elif flags & ON_FOOT_IN_STATION:
+            self.status = Status.ON_FOOT_STATION
+        elif flags & ON_FOOT_ON_PLANET:
+            self.status = Status.ON_FOOT_PLANET
+        elif self.status in {Status.ON_FOOT_CONCOURSE, Status.ON_FOOT_HANGAR}:
+            self.status = Status.ON_FOOT_STATION
+
     def reconcile_vessel(self):
         """Repair an ambiguous LoadGame identifier after category data arrives."""
         candidate = self._loadgame_candidate
-        if candidate and self.ship == candidate and self.assets.active.is_srv(candidate):
+        if (
+            candidate
+            and self.ship == candidate
+            and self.assets.active.is_srv(candidate)
+        ):
             self.srv = candidate
             self.ship = None
             self._loadgame_candidate = None
@@ -405,7 +489,18 @@ class EventProcessor:
 
         conf = settings.rich_presence
 
-        vessel = self.srv if self.status is Status.SRV else self.ship
+        if self.status is Status.SRV:
+            vessel = self.srv
+        elif self.status in {
+            Status.ON_FOOT_PLANET,
+            Status.ON_FOOT_CONCOURSE,
+            Status.ON_FOOT_STATION,
+        }:
+            vessel = self.suit
+        elif self.taxi:
+            vessel = "adder_taxi"
+        else:
+            vessel = self.ship
         definition = snapshot.vessel(vessel)
         vessel_name = definition["name"] if definition else None
 
@@ -420,12 +515,13 @@ class EventProcessor:
                 Status.REBUY: "Rebuy Screen",
                 Status.RESPAWNING: "Respawning",
                 Status.DOCKED: "Docked",
-                Status.NORMAL_SPACE: "Normal Space",
-                Status.SUPERCRUISE: "Supercruise",
+                Status.NORMAL_SPACE: "In Normal Space",
+                Status.SUPERCRUISE: "In Supercruise",
                 Status.LANDED: "Landed",
                 Status.SRV: f"Driving {vessel_name or 'SRV'}",
-                Status.ON_FOOT_STATION: "On Station",
-                Status.ON_FOOT_PLANET: "On Planet",
+                Status.ON_FOOT_PLANET: "On Foot",
+                Status.ON_FOOT_CONCOURSE: "In Concourse",
+                Status.ON_FOOT_HANGAR: "In Hangar",
             }
 
             if activity := activities.get(self.status):
@@ -460,7 +556,14 @@ class EventProcessor:
             start = str(self.secs_elapsed)
 
         if conf.ship_icon:
-            large_image = snapshot.image_url(vessel)
+            activity_image = {
+                Status.ON_FOOT_PLANET: "on_foot.webp",
+                Status.ON_FOOT_CONCOURSE: "concourse.webp",
+            }.get(self.status)
+            if activity_image:
+                large_image = snapshot.activity_image_url(activity_image)
+            else:
+                large_image = snapshot.image_url(vessel)
 
         return {
             "state": " - ".join(state) or None,

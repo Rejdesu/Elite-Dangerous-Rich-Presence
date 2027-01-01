@@ -175,7 +175,16 @@ async def backend(state: AppState, window: SettingsApp):
             event = await event_queue.get()
 
             try:
+                previous_status = event_processor.status
                 await event_processor(event)
+
+                if event["event"] == "Status":
+                    if event_processor.status is not previous_status:
+                        activity_tracker.process_status(event, event_processor.status)
+                        connection.set_activity(
+                            build_activity(event_processor, activity_tracker)
+                        )
+                    continue
 
                 activity_tracker.process(event)
 

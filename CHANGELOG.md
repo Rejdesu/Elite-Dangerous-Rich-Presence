@@ -4,6 +4,28 @@ All notable changes to the Linux edition of Elite Dangerous Rich Presence are do
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - Unreleased
+
+### Added
+
+- Dedicated In Concourse and In Hangar presence states.
+- Custom On Foot and In Concourse artwork, with current ship artwork in hangars.
+- Live Status.json monitoring for Odyssey on-foot activities.
+- Regression tests for on-foot detection, artwork, and timer transitions.
+
+### Changed
+
+- Renamed Normal Space to In Normal Space.
+- Renamed Supercruise to In Supercruise.
+- Renamed On Planet to On Foot.
+- Separated ship, suit, and SRV tracking.
+
+### Fixed
+
+- Prevented suit changes from overwriting the current ship.
+- Correctly recognize on-foot station locations even when reported as docked.
+- Ignore stale on-foot status snapshots after journal transitions.
+
 ## [1.1.0] - 2026-12-31
 
 ### Added

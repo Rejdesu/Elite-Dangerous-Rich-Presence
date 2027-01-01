@@ -56,6 +56,13 @@ class Snapshot:
         )
         return f"{RAW_ROOT}/{self.content_ref}/{path}"
 
+    def activity_image_url(self, filename):
+        """Activity artwork uses the same verified snapshot as vessel artwork."""
+        path = IMAGE_PREFIX + filename
+        if self.manifest and path in self.manifest.files:
+            return self.manifest.url(path)
+        return self.image_url()
+
     def local_image(self, url):
         prefix = f"{RAW_ROOT}/{self.content_ref}/"
         if self.manifest and isinstance(url, str) and url.startswith(prefix):

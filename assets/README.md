@@ -23,6 +23,14 @@ Artwork remains subject to the applicable rights holders' permissions and usage 
 
 [Elite Dangerous Media Usage Rules](https://forums.frontier.co.uk/threads/elite-dangerous-media-usage-rules.510879/)
 
+## Activity artwork
+
+`assets/ships/on_foot.webp` and `assets/ships/concourse.webp` are 360 x 360 WebP
+images supplied by the maintainer for the corresponding activities. They use
+the same verified asset manifest and update mechanism as ship artwork.
+Hangar presence uses the current known ship image. The same artwork usage
+and attribution requirements apply.
+
 ## Publishing vessel assets
 
 1. Add or replace WebP artwork in `assets/ships/` and update `elite_dangerous_rich_presence/vessels.json` if needed.

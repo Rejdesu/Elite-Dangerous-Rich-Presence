@@ -32,7 +32,8 @@ Originally developed by [VeeLume](https://github.com/VeeLume), this fork brings 
 - Manual journal directory selection.
 - Live Discord Rich Presence preview.
 - Dynamic location, activity, commander and vessel information.
-- Dynamic ship artwork.
+- Dynamic ship, SRV, and on-foot activity artwork.
+- Odyssey on-foot, concourse, and hangar presence using journal and Status.json telemetry.
 - Session-based and activity-based elapsed timers.
 - Game mode and party size information.
 - Two configurable Discord Rich Presence buttons.
@@ -134,6 +135,15 @@ Neither package requires root privileges to run.
 5. Enter the game.
 
 Your Discord Rich Presence will update automatically as you play.
+
+Odyssey activity names include **On Foot**, **In Concourse**, and **In Hangar**.
+On Foot and In Concourse use dedicated artwork; In Hangar uses the current
+known ship artwork. EDRP reads `Status.json` alongside your journal to distinguish
+walking inside a hangar from sitting in a docked ship. If the on-foot station
+area is not confirmed, the activity label is omitted rather than guessed.
+When a ship is unknown (for example, a game session loaded directly on foot)
+or an artwork file is unavailable, the default logo is used. The existing
+Ship Icon setting controls all activity artwork.
 
 Closing the EDRP window minimizes the application to the system tray when tray support is available. To exit completely, select **Quit** from the tray menu.
 

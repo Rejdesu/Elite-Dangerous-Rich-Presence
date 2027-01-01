@@ -30,6 +30,10 @@ class ActivityTracker:
         self.timer = ActivityTimer()
         self.transition_count = 0
 
+    def process_status(self, event: dict, status):
+        """Only the backend's confirmed activity transitions reset this timer."""
+        self.timer.update_activity(event["timestamp"], ("Status", status))
+
     def process(self, event: dict):
         name = event.get("event")
         timestamp = event.get("timestamp")

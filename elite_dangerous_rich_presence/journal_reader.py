@@ -14,6 +14,7 @@ from elite_dangerous_rich_presence.linux_processes import (
 )
 from elite_dangerous_rich_presence.settings_config import settings
 from elite_dangerous_rich_presence.util import cancelable, now_as_iso
+from elite_dangerous_rich_presence.status_reader import StatusReader
 
 
 def now_with_timezone():
@@ -38,6 +39,7 @@ class JournalReader:
         self.queue = queue
         self.file: JournalFile | None = None
         self.continuation = False
+        self.status_reader = StatusReader()
 
     @staticmethod
     def parse_journal(entry: Path) -> JournalFile | None:
@@ -133,6 +135,8 @@ class JournalReader:
 
         try:
             with self.file.path.open(encoding="utf-8") as journal:
+                next_status_poll = 0.0
+                loop = asyncio.get_running_loop()
                 while True:
                     position = journal.tell()
                     line = journal.readline()
@@ -143,6 +147,15 @@ class JournalReader:
                         if not game_active():
                             return "GameClosed"
 
+                        # Read the latest snapshot only after replaying complete
+                        # journal lines, so old events cannot overwrite it.
+                        if line == "" and loop.time() >= next_status_poll:
+                            next_status_poll = loop.time() + 0.5
+                            status = self.status_reader.poll(
+                                self.file.path.parent / "Status.json"
+                            )
+                            if status is not None:
+                                await self.queue.put(status)
                         await asyncio.sleep(0.1)
                         continue
 
@@ -159,6 +172,16 @@ class JournalReader:
                         logger.debug("Continuation header skipped")
                         continue
 
+                    if event["event"] in {
+                        "Fileheader",
+                        "LoadGame",
+                        "Location",
+                        "Disembark",
+                        "Embark",
+                        "DropShipDeployed",
+                        "DropShipDeploy",
+                    }:
+                        self.status_reader.reset()
                     await self.queue.put(event)
 
                     if event["event"] in {"Shutdown", "Continued"}:
@@ -187,6 +210,7 @@ class JournalReader:
 
                 self.file = None
                 self.continuation = False
+                self.status_reader.reset()
                 shutdown_received = False
 
                 while game_active():

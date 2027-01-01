@@ -345,6 +345,50 @@ class AssetTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("Driving New SRV", rpc["state"])
         self.assertEqual(rpc["large_image"], self.manager.active.image_url("new_srv"))
 
+    async def test_activity_artwork_updates_without_vessel_schema_change(self):
+        from elite_dangerous_rich_presence.event_processor import EventProcessor
+        from elite_dangerous_rich_presence.status_reader import (
+            ON_FOOT,
+            ON_FOOT_SOCIAL_SPACE,
+        )
+
+        processor = EventProcessor(self.manager)
+        await processor({"event": "Disembark", "OnStation": True, "Taxi": False})
+        await processor(
+            {
+                "event": "Status",
+                "timestamp": "2027-01-01T00:00:00Z",
+                "Flags2": ON_FOOT | ON_FOOT_SOCIAL_SPACE,
+            }
+        )
+        self.assertEqual(processor.rpc_dict()["state"].split(" - ")[0], "In Concourse")
+        self.assertEqual(
+            processor.rpc_dict()["large_image"], self.manager.active.image_url()
+        )
+        concourse = IMAGE_PREFIX + "concourse.webp"
+        on_foot = IMAGE_PREFIX + "on_foot.webp"
+        changed = self.files | {
+            path: (BUNDLE_ROOT / path).read_bytes() for path in (concourse, on_foot)
+        }
+        self.assertTrue(await self.install(2, changed))
+        second = processor.rpc_dict()["large_image"]
+        self.assertEqual(second, self.manager.active.manifest.url(concourse))
+        self.assertEqual(
+            self.manager.active.local_image(second).read_bytes(), changed[concourse]
+        )
+        self.requests.clear()
+        newer = changed | {concourse: changed[on_foot]}
+        self.assertTrue(await self.install(3, newer))
+        self.assertEqual(
+            set(self.requests),
+            {MANIFEST_URL, self.manager.active.manifest.url(concourse)},
+        )
+        third = processor.rpc_dict()["large_image"]
+        self.assertNotEqual(second, third)
+        self.assertEqual(
+            self.manager.active.local_image(third).read_bytes(), newer[concourse]
+        )
+
     async def test_existing_ship_artwork_refreshes_local_preview_and_rpc(self):
         from elite_dangerous_rich_presence.app_state import AppState
         from elite_dangerous_rich_presence.discord_connection import DiscordConnection

@@ -1,4 +1,4 @@
-name: EDRP v1.1.0 Linux release
+name: EDRP v1.2.0 Linux release
 
 on:
   workflow_dispatch:
@@ -7,7 +7,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: edrp-v1.1.0-release
+  group: edrp-v1.2.0-release
   cancel-in-progress: false
 
 jobs:
@@ -16,8 +16,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
-      VERSION: '1.1.0'
-      TAG: v1.1.0
+      VERSION: '1.2.0'
+      TAG: v1.2.0
       UV_PYTHON: '3.12.16'
       QT_QPA_PLATFORM: offscreen
 
@@ -93,7 +93,7 @@ jobs:
           gzip -t "EDRP-$VERSION-x86_64.tar.gz"
           tar -tzf "EDRP-$VERSION-x86_64.tar.gz" > "$RUNNER_TEMP/edrp-tar-contents"
           grep -Fx 'EDRP/edrp' "$RUNNER_TEMP/edrp-tar-contents"
-          for image in srv.webp scorpion.webp rhino.webp; do
+          for image in srv.webp scorpion.webp rhino.webp on_foot.webp concourse.webp; do
             tar -xOf "EDRP-$VERSION-x86_64.tar.gz" "EDRP/_internal/assets/ships/$image" |
               cmp "$source/assets/ships/$image" -
           done
@@ -107,7 +107,7 @@ jobs:
           "$appimage" --appimage-extract >/dev/null
           test -x squashfs-root/AppRun
           test -x squashfs-root/usr/bin/edrp
-          for image in srv.webp scorpion.webp rhino.webp; do
+          for image in srv.webp scorpion.webp rhino.webp on_foot.webp concourse.webp; do
             cmp "$source/assets/ships/$image" "squashfs-root/usr/bin/_internal/assets/ships/$image"
           done
           cmp "$source/elite_dangerous_rich_presence/vessels.json" \
@@ -130,12 +130,12 @@ jobs:
           dist="$PWD/build/ubuntu-workspace/dist"
           notes="$RUNNER_TEMP/edrp-release-notes.md"
           cat > "$notes" <<'NOTES'
-          ## EDRP v1.1.0
+          ## EDRP v1.2.0
 
-          - Automatic vessel and artwork updates at startup and every six hours.
-          - Verified incremental downloads, persistent offline fallback and live presence refresh.
-          - No settings or UI changes are required.
-          - Asset-only updates no longer require application releases.
+          - Dedicated On Foot, In Concourse and In Hangar presence states.
+          - Custom on-foot and concourse artwork, with current ship artwork in hangars.
+          - Standardized activity names and separate ship and suit tracking.
+          - Live Odyssey Status.json detection and regression coverage.
           NOTES
           gh release create "$TAG" \
             "$dist/EDRP-$VERSION-x86_64.AppImage" \
@@ -147,5 +147,5 @@ jobs:
           gh release download "$TAG" --dir "$verify"
           cmp "$dist/SHA256SUMS" "$verify/SHA256SUMS"
           (cd "$verify" && sha256sum -c SHA256SUMS)
-          gh release view "$TAG" --json assets,isDraft --jq '.isDraft and (([.assets[].name] | sort) == ["EDRP-1.1.0-x86_64.AppImage","EDRP-1.1.0-x86_64.tar.gz","SHA256SUMS"])' | grep -Fx true
+          gh release view "$TAG" --json assets,isDraft --jq '.isDraft and (([.assets[].name] | sort) == ["EDRP-1.2.0-x86_64.AppImage","EDRP-1.2.0-x86_64.tar.gz","SHA256SUMS"])' | grep -Fx true
           echo "Verified draft release $TAG is ready for maintainer testing and approval."

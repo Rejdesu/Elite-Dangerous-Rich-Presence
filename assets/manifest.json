@@ -1,8 +1,8 @@
 {
     "schema_version": 1,
-    "revision": 2,
+    "revision": 3,
     "minimum_app_version": "1.1.0",
-    "content_ref": "39d7a00bf847b2ec3907d25bde01c24550c17b97",
+    "content_ref": "c89a7375d048840139ba730002b6067223134630",
     "files": {
         "assets/logo_large.png": {
             "sha256": "04ee26a7bf7176eda4d20b1c4999a214a02ad3f27218420af8fa7d21c4c56fa2",
@@ -59,6 +59,10 @@
         "assets/ships/cobra_mk_v.webp": {
             "sha256": "cf3349b5885507fd85ed5a91bcd8f55d50110c703862bd3fb6381f497d11d7e6",
             "size": 93262
+        },
+        "assets/ships/concourse.webp": {
+            "sha256": "9f96138a17ebae00262be86dbe15f480de71658c5e93ad7fff1c7f3d622c4a65",
+            "size": 28834
         },
         "assets/ships/copperhead.webp": {
             "sha256": "76ae470fa30c4a31c69320606183da262162646496a2e5049b7228872511b447",
@@ -155,6 +159,10 @@
         "assets/ships/nomad.webp": {
             "sha256": "58f9f7344c6ae283b3572d073faa6cb5324c226f95d68562a1f6548c84a052ef",
             "size": 115552
+        },
+        "assets/ships/on_foot.webp": {
+            "sha256": "17c4ec3fa8c6ac1ac729ec8a64c4d52eccff07002dfda3db997cddf20dd9d4a9",
+            "size": 25196
         },
         "assets/ships/orca.webp": {
             "sha256": "fa9840831d7a7bd494886c7d776b7e55883e0ef42c695442079a5d7546110565",

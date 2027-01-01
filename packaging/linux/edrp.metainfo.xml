@@ -29,6 +29,20 @@
     <url type="bugtracker">https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence-Linux/issues</url>
 
     <releases>
+        <release version="1.2.0" type="development">
+            <description>
+                <p>Improve Odyssey on-foot Rich Presence.</p>
+                <ul>
+                    <li>Add concourse and hangar activities with dedicated on-foot and concourse artwork.</li>
+                    <li>Track ship and suit independently and standardize activity labels.</li>
+                </ul>
+            </description>
+        </release>
+        <release version="1.1.0" date="2026-12-31" type="stable">
+            <description>
+                <p>Independently update vessel definitions and artwork.</p>
+            </description>
+        </release>
         <release version="1.0.2" date="2026-12-31" type="stable">
             <description>
                 <p>Add SRV artwork and Rhino recognition.</p>

@@ -4,14 +4,23 @@ All notable changes to the Linux edition of Elite Dangerous Rich Presence are do
 
 This project follows [Semantic Versioning](https://semver.org/).
 
-## [1.1.0] - Unreleased
+## [1.1.0] - 2026-12-31
 
 ### Added
 
-- Silent vessel and artwork updates at startup and every six hours.
-- Incremental downloads with SHA-256 checks and complete revision activation.
-- Persistent offline asset fallback and live Discord and preview refresh.
-- Independent asset manifest publication and regression tests.
+- Automatic vessel and artwork updates at startup and every six hours.
+- Incremental asset downloads with SHA-256 integrity verification.
+- Atomic asset revision activation.
+- Persistent asset caching with offline fallback.
+- Automatic recognition of newly added vessels.
+- Live Rich Presence and preview refresh following asset updates.
+- Automated asset manifest publication.
+- Regression tests for asset updates, caching, and integrity verification.
+
+### Changed
+
+- Vessel and artwork updates are now independent of application releases.
+- Unchanged assets are reused to reduce download sizes.
 
 ## [1.0.2] - 2026-12-31
 

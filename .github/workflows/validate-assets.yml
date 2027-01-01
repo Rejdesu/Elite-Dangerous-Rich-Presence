@@ -1,0 +1,78 @@
+name: Validate and publish asset manifest
+
+on:
+  pull_request:
+    paths:
+      - assets/ships/**
+      - assets/logo_large.png
+      - assets/manifest.json
+      - elite_dangerous_rich_presence/vessels.json
+      - elite_dangerous_rich_presence/asset_manifest.py
+      - scripts/generate_asset_manifest.py
+      - .github/workflows/validate-assets.yml
+  push:
+    branches: [master]
+    paths:
+      - assets/ships/**
+      - assets/logo_large.png
+      - elite_dangerous_rich_presence/vessels.json
+      - elite_dangerous_rich_presence/asset_manifest.py
+      - scripts/generate_asset_manifest.py
+      - .github/workflows/validate-assets.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: edrp-assets-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Validate prospective revision locally
+        run: |
+          python3 scripts/generate_asset_manifest.py
+          python3 scripts/generate_asset_manifest.py --verify
+
+  publish:
+    needs: validate
+    if: github.event_name != 'pull_request' && github.repository == 'Rejdesu/Elite-Dangerous-Rich-Presence-Linux' && github.ref == 'refs/heads/master'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: master
+          fetch-depth: 0
+      - name: Publish manifest only (no release or package build)
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # Retry against the newest master if another maintainer pushes concurrently.
+          for attempt in 1 2 3; do
+            git fetch origin master
+            git reset --hard FETCH_HEAD
+            python3 scripts/generate_asset_manifest.py
+            python3 scripts/generate_asset_manifest.py --verify
+            ref=$(python3 -c 'import json; print(json.load(open("assets/manifest.json"))["content_ref"])')
+            git diff --exit-code "$ref" HEAD -- assets/ships assets/logo_large.png elite_dangerous_rich_presence/vessels.json
+            if git diff --quiet -- assets/manifest.json; then
+              echo 'Published asset manifest already matches source.'
+              exit 0
+            fi
+            git add -- assets/manifest.json
+            git commit -m 'Update vessel asset manifest'
+            if git push origin HEAD:master; then
+              exit 0
+            fi
+          done
+          echo 'Asset manifest publication failed; rerun this workflow.' >&2
+          exit 1

@@ -1,0 +1,232 @@
+{
+    "schema_version": 1,
+    "revision": 1,
+    "minimum_app_version": "1.1.0",
+    "content_ref": "6511d3f58dd043864b4ee11217ffc94a6a5d122c",
+    "files": {
+        "assets/logo_large.png": {
+            "sha256": "04ee26a7bf7176eda4d20b1c4999a214a02ad3f27218420af8fa7d21c4c56fa2",
+            "size": 110653
+        },
+        "assets/ships/adder.webp": {
+            "sha256": "3f5fee5f48883aa3ae37ae1c472e058555be4032c1589c88b290cfa72f7daaec",
+            "size": 103436
+        },
+        "assets/ships/alliance_challenger.webp": {
+            "sha256": "6e973448cf2d46e97b15406b01d0188535b8c33c48a23de409aa7168c12aa241",
+            "size": 101676
+        },
+        "assets/ships/alliance_chieftain.webp": {
+            "sha256": "968f784b96828453db899fd5b0e510c05f4eb19540f6f075e86650e1ac7a5651",
+            "size": 103680
+        },
+        "assets/ships/alliance_crusader.webp": {
+            "sha256": "f6d809fa2f735bfadfc4c47e09e73a4fd292f76204ba5f87b53196c9a64ea7cd",
+            "size": 99924
+        },
+        "assets/ships/anaconda.webp": {
+            "sha256": "e57906c6f6eaa777855866bc327d055700bf67d48db46549e3b5130e4772ffe4",
+            "size": 103936
+        },
+        "assets/ships/anaconda_mk_ii.webp": {
+            "sha256": "7ccb65f2ca9351355d7d2ac1679f0cf393817704475f5c3f08e68261f609907e",
+            "size": 105916
+        },
+        "assets/ships/asp_explorer.webp": {
+            "sha256": "32f2f38e90359e62ed33c5205397df2b50805704374944e78fa8aba5bf592b92",
+            "size": 100388
+        },
+        "assets/ships/asp_scout.webp": {
+            "sha256": "bdde8973c54128d7f733e931d41277e1d93cc67e658572985fee4f1c8b4a55bc",
+            "size": 100312
+        },
+        "assets/ships/beluga_liner.webp": {
+            "sha256": "09d55734d6a8b64b69a38c694a937443af8c17ca73f2266d58ebad211c73c09f",
+            "size": 99720
+        },
+        "assets/ships/caspian_explorer.webp": {
+            "sha256": "09ba12f6391469486d675b41afe696483f40d2dcdb7cecefcba5990d66f5e2de",
+            "size": 117468
+        },
+        "assets/ships/cobra_mk_iii.webp": {
+            "sha256": "d05a7d9ac1d1be841799aa809559b2d66284da7ba249153b2d984c4dc4462497",
+            "size": 95120
+        },
+        "assets/ships/cobra_mk_iv.webp": {
+            "sha256": "e3afc577da57b84743d57c21ebd98f3cf65321d6dcf5eba564a4b4bbb31d20f9",
+            "size": 111760
+        },
+        "assets/ships/cobra_mk_v.webp": {
+            "sha256": "cf3349b5885507fd85ed5a91bcd8f55d50110c703862bd3fb6381f497d11d7e6",
+            "size": 93262
+        },
+        "assets/ships/copperhead.webp": {
+            "sha256": "76ae470fa30c4a31c69320606183da262162646496a2e5049b7228872511b447",
+            "size": 108232
+        },
+        "assets/ships/corsair.webp": {
+            "sha256": "d9c32654bea1fccee467f6fae54b43429af3bd7ebad927ce20e4244d5d298fb8",
+            "size": 98796
+        },
+        "assets/ships/diamondback_explorer.webp": {
+            "sha256": "4e47afff21597919057e4a13d9eb374637b0396a34266de27b73068a38acaf50",
+            "size": 120364
+        },
+        "assets/ships/diamondback_scout.webp": {
+            "sha256": "9eb21cf9f167b7664c65bc3cc5b72a53a3c9c0e4f8b3afc43db595f3aa805531",
+            "size": 107920
+        },
+        "assets/ships/dolphin.webp": {
+            "sha256": "23461bcb403bc9815cbeb5eb99f06a09b1928b364810c51844012fddee992e87",
+            "size": 102392
+        },
+        "assets/ships/eagle.webp": {
+            "sha256": "d3f7d64bf44c78170975103ec54d839ad917bd6e785a39b2eea6390440e655ad",
+            "size": 95914
+        },
+        "assets/ships/federal_assault_ship.webp": {
+            "sha256": "b333b1a79c4025ee21e48821d0ef7ec36189cbf4117de3f2df2dba8b90d27933",
+            "size": 99418
+        },
+        "assets/ships/federal_corvette.webp": {
+            "sha256": "ac7f0f66a090a6c6775abdc26bc6c72850652b4ff91b645fd1f89876270e8a3c",
+            "size": 115552
+        },
+        "assets/ships/federal_dropship.webp": {
+            "sha256": "1f5157adaa2179719397aeb0ed41323a881ae3a14de83cd73a306c194de4fdd6",
+            "size": 101342
+        },
+        "assets/ships/federal_gunship.webp": {
+            "sha256": "b99c59e3173904b350ff1c1e01c88d3193867c84786917445345bd87f4523345",
+            "size": 105972
+        },
+        "assets/ships/fer-de-lance.webp": {
+            "sha256": "cd7946373384477a238c645fe06344868c8e3d97fb9f57079fbe0854f3c3d492",
+            "size": 117444
+        },
+        "assets/ships/hauler.webp": {
+            "sha256": "da38f6f38efc40d4f7841c2bb162335f6370590c484e5b40a3d133d0f0c8099f",
+            "size": 105242
+        },
+        "assets/ships/imperial_clipper.webp": {
+            "sha256": "a70a42ae076f34e4fadc8337329dccfb049f902d7da583fa674b77e5f795b864",
+            "size": 82932
+        },
+        "assets/ships/imperial_courier.webp": {
+            "sha256": "7fdfe4e45eb161247a58a4cecd6c7e1ca5c3e5bd885f4fa84e1e9370ce7a717a",
+            "size": 107032
+        },
+        "assets/ships/imperial_cutter.webp": {
+            "sha256": "aecec0be1b7132d765fd96831174749579af3a9d2f5b329f5a84207e0afe8543",
+            "size": 118034
+        },
+        "assets/ships/imperial_eagle.webp": {
+            "sha256": "5fdee5b7bd285afa5609f566f3610ed5d38fe9519cda5faa6452f12baed777f7",
+            "size": 97588
+        },
+        "assets/ships/keelback.webp": {
+            "sha256": "e5ab50af5de60d2cf5c7a65e1d7deef78e8bc36990728b882308f0f00dcbcc99",
+            "size": 102050
+        },
+        "assets/ships/kestrel_mk_ii.webp": {
+            "sha256": "35613d0ec4a23d7081f9a784aa42f130b1c7e5fa7c2b70d04f877ee7263f039b",
+            "size": 98302
+        },
+        "assets/ships/krait_mk_ii.webp": {
+            "sha256": "473f03ee03c2ec74cf37aa4a1d96a56cac0c5d7b1ee0cfbd4efd8466323c0ae7",
+            "size": 101528
+        },
+        "assets/ships/krait_phantom.webp": {
+            "sha256": "28612386b59b7c6e920f99ca8b6efe1529d3dbceedccb03074bc4559ff456298",
+            "size": 99584
+        },
+        "assets/ships/lynx_highliner.webp": {
+            "sha256": "71fa092d9ace0a837a5f3b417bb60b44a54ca581381946eb26d054eebd129101",
+            "size": 120136
+        },
+        "assets/ships/mamba.webp": {
+            "sha256": "4e980ad12f761807adbdbe4c2a3a0961ad20d770722123c44f57dcf503a4ac2d",
+            "size": 108606
+        },
+        "assets/ships/mandalay.webp": {
+            "sha256": "20a27917d148d0f398b70802fa59412d8ad0b55e28fc5154c9758eaaa6f1ed44",
+            "size": 132234
+        },
+        "assets/ships/nomad.webp": {
+            "sha256": "58f9f7344c6ae283b3572d073faa6cb5324c226f95d68562a1f6548c84a052ef",
+            "size": 115552
+        },
+        "assets/ships/orca.webp": {
+            "sha256": "fa9840831d7a7bd494886c7d776b7e55883e0ef42c695442079a5d7546110565",
+            "size": 106412
+        },
+        "assets/ships/panther_clipper_mk_ii.webp": {
+            "sha256": "fd81e7ba5a9d9cf24cb2a55e432301a6bd57076ce05e489c8c179676ada0b4d5",
+            "size": 144310
+        },
+        "assets/ships/python.webp": {
+            "sha256": "06fae87e31dbbda82a273de5925444762da75424496673991614b1a973836cc9",
+            "size": 112556
+        },
+        "assets/ships/python_mk_ii.webp": {
+            "sha256": "4b10fcbe8f7ba5b6eafe5b71c47d7f7a230c29ffc2020ccda81ee1dab08d46a1",
+            "size": 121236
+        },
+        "assets/ships/rhino.webp": {
+            "sha256": "125386dfa2c793ea39b6a53d95f964c60377b221ccb5b5fa572bc900b529ebc1",
+            "size": 149350
+        },
+        "assets/ships/scorpion.webp": {
+            "sha256": "06df35f247545cfb1eb2e4ee929dea49fc9a18e500bfe624dba8f9dfaaf7f02e",
+            "size": 85104
+        },
+        "assets/ships/sidewinder.webp": {
+            "sha256": "fca8e3397c11ac32b7299dd2f448651588f41d16acb737d65b85e78a2fec91a6",
+            "size": 101462
+        },
+        "assets/ships/srv.webp": {
+            "sha256": "b6677f1636f3af72db2a815de78554af737b31566325955a9258573b69f4f22e",
+            "size": 89380
+        },
+        "assets/ships/type-10_defender.webp": {
+            "sha256": "00cba5f40f72bb2bbddfa4a01d886c7dac4b36140f2498ce8922084f867f5993",
+            "size": 119032
+        },
+        "assets/ships/type-11_prospector.webp": {
+            "sha256": "3f4360ae45bbcdb2f88f342be8758684036b34ee3462cba82c2d8110212b3528",
+            "size": 145440
+        },
+        "assets/ships/type-6_transporter.webp": {
+            "sha256": "9d4afb9710447aecb301a43b68b33e1f5e9f3e64e1f71ba50ec2cbf075e0ff3f",
+            "size": 102908
+        },
+        "assets/ships/type-7_transporter.webp": {
+            "sha256": "1f72d8770f820207ad562cd9e0c9f06e7f9ceade588b024830a7d6bb18ab3d32",
+            "size": 111850
+        },
+        "assets/ships/type-8_transporter.webp": {
+            "sha256": "7b3d30a76b1047f29d146367688654c9aaa4f5c6ac8cc485a7f8c4e1703f37c5",
+            "size": 144818
+        },
+        "assets/ships/type-9_heavy.webp": {
+            "sha256": "c150757243c64caa5e3b64abc3e79799b4fc1da1941775960db30f55a0dc8d55",
+            "size": 117778
+        },
+        "assets/ships/viper_mk_iii.webp": {
+            "sha256": "e6b2dd2e56ea40f6f4dc0ce21605baa459a60d18452915b7f3d3775ce1fe943c",
+            "size": 114418
+        },
+        "assets/ships/viper_mk_iv.webp": {
+            "sha256": "b50d0427d0ad10a437b5b69d02909da764e3f4d342490bbc6e8f167db72f469a",
+            "size": 128728
+        },
+        "assets/ships/vulture.webp": {
+            "sha256": "d6f55b5d845e65138cc4edda19ba9c41a6077771567d5a8a6adc03e90dad26c9",
+            "size": 111448
+        },
+        "elite_dangerous_rich_presence/vessels.json": {
+            "sha256": "8cf7a6a617c1afc07054a615a377f656f49376706f4add63499c49f94470f8a2",
+            "size": 6447
+        }
+    }
+}

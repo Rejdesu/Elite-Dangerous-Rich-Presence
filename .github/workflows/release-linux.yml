@@ -1,17 +1,13 @@
-name: EDRP v1.0.2 Linux release
+name: EDRP v1.1.0 Linux release
 
 on:
-  push:
-    branches: [master]
-    paths:
-      - .github/workflows/release-linux.yml
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: edrp-v1.0.2-release
+  group: edrp-v1.1.0-release
   cancel-in-progress: false
 
 jobs:
@@ -20,8 +16,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
-      VERSION: '1.0.2'
-      TAG: v1.0.2
+      VERSION: '1.1.0'
+      TAG: v1.1.0
       UV_PYTHON: '3.12.16'
       QT_QPA_PLATFORM: offscreen
 
@@ -30,6 +26,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Verify version and release does not already exist
         env:
@@ -65,29 +62,12 @@ jobs:
               uv run --locked python -m unittest discover -s tests -v
             '
 
-      - name: Verify hosted SRV artwork matches source
+      - name: Verify bundled asset manifest and immutable source
         run: |
           set -euo pipefail
-          base=$(python3 - <<'PY'
-          import ast
-          from pathlib import Path
-
-          module = ast.parse(Path("elite_dangerous_rich_presence/event_processor.py").read_text())
-          for node in module.body:
-              if isinstance(node, ast.Assign) and any(
-                  isinstance(target, ast.Name) and target.id == "ASSET_BASE_URL"
-                  for target in node.targets
-              ):
-                  print(ast.literal_eval(node.value))
-                  break
-          else:
-              raise SystemExit("ASSET_BASE_URL not found")
-          PY
-          )
-          for image in srv.webp scorpion.webp rhino.webp; do
-            curl --fail --location --retry 3 -o "$RUNNER_TEMP/$image" "$base/ships/$image"
-            cmp "assets/ships/$image" "$RUNNER_TEMP/$image"
-          done
+          python3 scripts/generate_asset_manifest.py --verify
+          ref=$(python3 -c 'import json; print(json.load(open("assets/manifest.json"))["content_ref"])')
+          git diff --exit-code "$ref" HEAD -- assets/ships assets/logo_large.png elite_dangerous_rich_presence/vessels.json
 
       - name: Download checksum-pinned AppImage tools
         run: |
@@ -119,6 +99,8 @@ jobs:
           done
           tar -xOf "EDRP-$VERSION-x86_64.tar.gz" "EDRP/_internal/elite_dangerous_rich_presence/vessels.json" |
             cmp "$source/elite_dangerous_rich_presence/vessels.json" -
+          tar -xOf "EDRP-$VERSION-x86_64.tar.gz" EDRP/_internal/assets/manifest.json |
+            cmp "$source/assets/manifest.json" -
           mkdir -p "$RUNNER_TEMP/edrp-appimage-check"
           appimage="$PWD/EDRP-$VERSION-x86_64.AppImage"
           cd "$RUNNER_TEMP/edrp-appimage-check"
@@ -130,6 +112,15 @@ jobs:
           done
           cmp "$source/elite_dangerous_rich_presence/vessels.json" \
               squashfs-root/usr/bin/_internal/elite_dangerous_rich_presence/vessels.json
+          cmp "$source/assets/manifest.json" squashfs-root/usr/bin/_internal/assets/manifest.json
+          (cd squashfs-root/usr/bin/_internal && python3 - "$source" <<'PY'
+          import hashlib, json, pathlib, sys
+          source = pathlib.Path(sys.argv[1])
+          for path, info in json.loads((source / "assets/manifest.json").read_text())["files"].items():
+              data = pathlib.Path(path).read_bytes()
+              assert len(data) == info["size"] and hashlib.sha256(data).hexdigest() == info["sha256"], path
+          PY
+          )
 
       - name: Upload draft and verify downloads
         env:
@@ -139,21 +130,12 @@ jobs:
           dist="$PWD/build/ubuntu-workspace/dist"
           notes="$RUNNER_TEMP/edrp-release-notes.md"
           cat > "$notes" <<'NOTES'
-          ## EDRP v1.0.2
+          ## EDRP v1.1.0
 
-          Adds SRV artwork and support for the Rhino.
-
-          ### Added
-
-          - Scarab and Scorpion SRV images.
-          - Rhino SRV recognition and image.
-          - Regression tests for SRV recognition and artwork selection.
-
-          ### Fixed
-
-          - Hosted artwork reference now includes the new SRV images.
-
-          No configuration changes are required when upgrading from v1.0.1.
+          - Automatic vessel and artwork updates at startup and every six hours.
+          - Verified incremental downloads, persistent offline fallback and live presence refresh.
+          - No settings or UI changes are required.
+          - Asset-only updates no longer require application releases.
           NOTES
           gh release create "$TAG" \
             "$dist/EDRP-$VERSION-x86_64.AppImage" \
@@ -165,5 +147,5 @@ jobs:
           gh release download "$TAG" --dir "$verify"
           cmp "$dist/SHA256SUMS" "$verify/SHA256SUMS"
           (cd "$verify" && sha256sum -c SHA256SUMS)
-          gh release view "$TAG" --json assets,isDraft --jq '.isDraft and (([.assets[].name] | sort) == ["EDRP-1.0.2-x86_64.AppImage","EDRP-1.0.2-x86_64.tar.gz","SHA256SUMS"])' | grep -Fx true
+          gh release view "$TAG" --json assets,isDraft --jq '.isDraft and (([.assets[].name] | sort) == ["EDRP-1.1.0-x86_64.AppImage","EDRP-1.1.0-x86_64.tar.gz","SHA256SUMS"])' | grep -Fx true
           echo "Verified draft release $TAG is ready for maintainer testing and approval."

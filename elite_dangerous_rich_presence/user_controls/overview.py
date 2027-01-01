@@ -1,5 +1,4 @@
 import time
-from pathlib import Path
 
 from PySide6.QtCore import QRectF, Qt, QTimer
 from PySide6.QtGui import QPainter, QPainterPath, QPixmap
@@ -19,15 +18,11 @@ from PySide6.QtWidgets import (
 from elite_dangerous_rich_presence.app_state import AppState
 from elite_dangerous_rich_presence.linux_launcher import launch_elite_dangerous
 from elite_dangerous_rich_presence.linux_processes import any_active
-from elite_dangerous_rich_presence.event_processor import ASSET_BASE_URL
 from elite_dangerous_rich_presence.widgets import (
     PageHeader,
     SectionCard,
     SecondaryText,
 )
-
-ASSETS_DIR = Path(__file__).resolve().parents[2] / "assets"
-
 
 class OverviewOptions(QWidget):
     """Display live application and Rich Presence status."""
@@ -201,6 +196,7 @@ class OverviewOptions(QWidget):
         state.game_changed.connect(self.update_launch_button)
         state.event_changed.connect(self.event_label.setText)
         state.activity_changed.connect(self.update_activity)
+        state.assets_changed.connect(self.refresh_artwork)
 
         # Initialize current status
         self.update_journal(state.journal_monitoring)
@@ -268,32 +264,16 @@ class OverviewOptions(QWidget):
     def update_artwork(self, asset, description=None):
         self.asset_label.setToolTip(str(description) if description else "")
 
-        if asset == self.current_asset and self.asset_label.pixmap():
+        snapshot = self.state.assets.active
+        path = snapshot.local_image(asset)
+        key = (asset, path)
+        if key == self.current_asset and self.asset_label.pixmap():
             return
 
-        self.current_asset = asset
-        path = ASSETS_DIR / "logo_large.png"
-
-        if isinstance(asset, str):
-            prefix = f"{ASSET_BASE_URL}/ships/"
-
-            if asset.startswith(prefix):
-                filename = asset.removeprefix(prefix)
-
-                if (
-                    filename
-                    and Path(filename).name == filename
-                    and filename.endswith(".webp")
-                ):
-                    candidate = ASSETS_DIR / "ships" / filename
-
-                    if candidate.is_file():
-                        path = candidate
-
+        self.current_asset = key
         pixmap = QPixmap(str(path))
-
         if pixmap.isNull():
-            pixmap = QPixmap(str(ASSETS_DIR / "logo_large.png"))
+            pixmap = QPixmap(str(self.state.assets.bundled.root / "assets/logo_large.png"))
 
         if pixmap.isNull():
             self.asset_label.clear()
@@ -324,6 +304,11 @@ class OverviewOptions(QWidget):
         painter.end()
 
         self.asset_label.setPixmap(rounded)
+
+    def refresh_artwork(self):
+        self.current_asset = None
+        if self.state.activity is not None:
+            self.update_activity(self.state.activity)
 
     def update_activity(self, activity: dict | None):
         active = activity is not None

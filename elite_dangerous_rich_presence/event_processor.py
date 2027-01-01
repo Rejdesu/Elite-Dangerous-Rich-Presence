@@ -1,72 +1,12 @@
-import json
 from enum import Enum, auto
-from pathlib import Path
 from typing import Any
 
 from loguru import logger
 
+from elite_dangerous_rich_presence.asset_manager import AssetManager
 from elite_dangerous_rich_presence.party_tracking import PartyTracker
 from elite_dangerous_rich_presence.settings_config import settings
 from elite_dangerous_rich_presence.util import iso_to_unix
-
-
-ASSET_BASE_URL = (
-    "https://raw.githubusercontent.com/"
-    "Rejdesu/Elite-Dangerous-Rich-Presence-Linux/7dd6da5f0b48a2f61aeb03e72038b9b7b7c1490e/assets"
-)
-
-DEFAULT_IMAGE = f"{ASSET_BASE_URL}/logo_large.png"
-VESSELS_FILE = Path(__file__).with_name("vessels.json")
-
-try:
-    with VESSELS_FILE.open(encoding="utf-8") as file:
-        data = json.load(file)
-
-    SHIPS = data["SHIPS"]
-    SUITS = data["SUITS"]
-    SRVS = data["SRVS"]
-
-    logger.debug("Loaded local vessel data")
-
-except (OSError, ValueError, KeyError, TypeError) as error:
-    logger.error("Failed to load vessel data: {}", error)
-
-    SHIPS = {}
-    SUITS = {}
-    SRVS = {}
-
-VESSELS = SHIPS | SUITS | SRVS
-
-
-def get_vessel_name(identifier: str | None) -> str | None:
-    """Return the display name of a known vessel."""
-    if not identifier:
-        return None
-
-    vessel = VESSELS.get(identifier.lower())
-
-    if vessel is None:
-        return None
-
-    return vessel.get("name")
-
-
-def get_vessel_image(identifier: str | None) -> str:
-    """Return a hosted vessel image or the default logo."""
-    if not identifier:
-        return DEFAULT_IMAGE
-
-    vessel = VESSELS.get(identifier.lower())
-
-    if vessel is None:
-        return DEFAULT_IMAGE
-
-    image = vessel.get("image")
-
-    if not image:
-        return DEFAULT_IMAGE
-
-    return f"{ASSET_BASE_URL}/ships/{image}"
 
 
 class Status(Enum):
@@ -98,7 +38,8 @@ class EventProcessor:
     secs_elapsed: int = 0
     legacy: bool = False
 
-    def __init__(self):
+    def __init__(self, assets=None):
+        self.assets = assets if assets is not None else AssetManager()
         self.party = PartyTracker()
         self.reset_state()
 
@@ -113,6 +54,7 @@ class EventProcessor:
         self.power = None
         self.ship = None
         self.srv = None
+        self._loadgame_candidate = None
         self.multicrew_mode = None
         self.multicrew_size = 0
         self.legacy = False
@@ -178,10 +120,12 @@ class EventProcessor:
             }:
                 ship = ship.lower()
 
-                if ship in SRVS:
+                if self.assets.active.is_srv(ship):
                     self.srv = ship
+                    self._loadgame_candidate = None
                 else:
                     self.ship = ship
+                    self._loadgame_candidate = ship
 
                 self.cmdr = cmdr
                 self.game_mode = gamemode
@@ -230,8 +174,9 @@ class EventProcessor:
                 if docked:
                     self.status = Status.DOCKED
                     self.body = f"@ {data['StationName']}"
-                elif "InSRV" in data:
+                elif data.get("InSRV") is True:
                     self.status = Status.SRV
+                    self.reconcile_vessel()
                 elif "OnFoot" in data:
                     if data["BodyType"] == "Planet":
                         self.status = Status.ON_FOOT_PLANET
@@ -249,6 +194,7 @@ class EventProcessor:
                 "Ship": ship,
             }:
                 self.ship = ship.lower()
+                self._loadgame_candidate = None
 
             # Docked
             case {
@@ -354,6 +300,7 @@ class EventProcessor:
             }:
                 self.status = Status.SRV
                 self.srv = srv.lower()
+                self._loadgame_candidate = None
 
             case {
                 "event": "Embark",
@@ -365,6 +312,7 @@ class EventProcessor:
             # On foot
             case {"event": "SuitLoadout", "SuitName": suit}:
                 self.ship = suit.lower()
+                self._loadgame_candidate = None
 
             # On foot - Station
             case {
@@ -437,19 +385,29 @@ class EventProcessor:
             case {"event": "CarrierJump", "StarSystem": starsystem}:
                 self.starsystem = starsystem
 
+    def reconcile_vessel(self):
+        """Repair an ambiguous LoadGame identifier after category data arrives."""
+        candidate = self._loadgame_candidate
+        if candidate and self.ship == candidate and self.assets.active.is_srv(candidate):
+            self.srv = candidate
+            self.ship = None
+            self._loadgame_candidate = None
+
     def rpc_dict(self) -> dict[str, Any]:
         state: list[str] = []
         details: str | None = None
         start: str | None = None
         large_text: list[str] = []
-        large_image = DEFAULT_IMAGE
+        snapshot = self.assets.active
+        large_image = snapshot.image_url()
         party_id = None
         party_size = None
 
         conf = settings.rich_presence
 
         vessel = self.srv if self.status is Status.SRV else self.ship
-        vessel_name = get_vessel_name(vessel)
+        definition = snapshot.vessel(vessel)
+        vessel_name = definition["name"] if definition else None
 
         if conf.location:
             details = self.starsystem
@@ -502,7 +460,7 @@ class EventProcessor:
             start = str(self.secs_elapsed)
 
         if conf.ship_icon:
-            large_image = get_vessel_image(vessel)
+            large_image = snapshot.image_url(vessel)
 
         return {
             "state": " - ".join(state) or None,

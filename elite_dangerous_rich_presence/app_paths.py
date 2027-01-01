@@ -34,6 +34,9 @@ STATE_DIR = (
     / APP_NAME
 )
 
+DATA_DIR = xdg_directory("XDG_DATA_HOME", Path.home() / ".local" / "share") / APP_NAME
+ASSET_DATA_DIR = DATA_DIR / "assets"
+
 LOG_DIR = STATE_DIR / "logs"
 SETTINGS_FILE = CONFIG_DIR / "settings.json"
 

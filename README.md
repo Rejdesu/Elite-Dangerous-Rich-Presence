@@ -41,6 +41,7 @@ Originally developed by [VeeLume](https://github.com/VeeLume), this fork brings 
 - Steam and custom executable launching.
 - Optional automatic game launching and application closing.
 - Automatic update checking.
+- Silent vessel and artwork updates at startup and every six hours.
 - Persistent settings and rotating application logs.
 
 ## Screenshots
@@ -144,8 +145,11 @@ EDRP follows the XDG Base Directory specification for storing configuration and 
 | --- | --- |
 | Settings | `~/.config/edrp/settings.json` |
 | Logs | `~/.local/state/edrp/logs/` |
+| Verified asset cache | `~/.local/share/edrp/assets/` |
 
 Settings are stored separately from the executable and persist between application updates.
+
+Vessel definitions and artwork update automatically from GitHub, independently of application releases. The verified assets are stored under `$XDG_DATA_HOME/edrp/assets` (default `~/.local/share/edrp/assets`). If an update fails or the network is unavailable, the last usable revision or the bundled assets remain available. Asset revisions are retained for recovery; the cache can be removed while EDRP is closed to restore the bundled baseline. EDRP checks at startup and every six hours, without dialogs or new settings.
 
 ## Development
 

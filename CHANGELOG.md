@@ -4,6 +4,15 @@ All notable changes to the Linux edition of Elite Dangerous Rich Presence are do
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - Unreleased
+
+### Added
+
+- Silent vessel and artwork updates at startup and every six hours.
+- Incremental downloads with SHA-256 checks and complete revision activation.
+- Persistent offline asset fallback and live Discord and preview refresh.
+- Independent asset manifest publication and regression tests.
+
 ## [1.0.2] - 2026-12-31
 
 ### Added
@@ -86,6 +95,7 @@ Initial release of the Linux edition, based on the original Elite Dangerous Rich
 - Some vessels and equipment use fallback artwork.
 - System tray functionality depends on desktop environment support.
 
+[1.1.0]: https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence-Linux/releases/tag/v1.1.0
 [1.0.2]: https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence-Linux/releases/tag/v1.0.2
 [1.0.1]: https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence-Linux/releases/tag/v1.0.1
 [1.0.0]: https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence-Linux/releases/tag/v1.0.0

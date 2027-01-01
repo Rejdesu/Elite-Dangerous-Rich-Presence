@@ -1,5 +1,7 @@
 from PySide6.QtCore import QObject, Signal
 
+from elite_dangerous_rich_presence.asset_manager import AssetManager
+
 
 class AppState(QObject):
     """Share application status between the backend and interface."""
@@ -9,10 +11,12 @@ class AppState(QObject):
     journal_changed = Signal(bool)
     event_changed = Signal(str)
     activity_changed = Signal(object)
+    assets_changed = Signal()
 
-    def __init__(self):
+    def __init__(self, assets=None):
         super().__init__()
 
+        self.assets = assets if assets is not None else AssetManager()
         self.discord_connected = False
         self.game_status = "Not running"
         self.journal_monitoring = False

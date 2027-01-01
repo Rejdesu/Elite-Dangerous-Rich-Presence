@@ -21,6 +21,7 @@ from elite_dangerous_rich_presence import __version__
 from elite_dangerous_rich_presence.theme import apply_theme
 from elite_dangerous_rich_presence.activity_tracking import ActivityTracker
 from elite_dangerous_rich_presence.app_state import AppState
+from elite_dangerous_rich_presence.asset_updater import watch_asset_updates
 from elite_dangerous_rich_presence.discord_connection import DiscordConnection
 from elite_dangerous_rich_presence.event_processor import EventProcessor
 from elite_dangerous_rich_presence.journal_reader import JournalReader
@@ -117,7 +118,7 @@ async def backend(state: AppState, window: SettingsApp):
 
     event_queue = asyncio.Queue()
     journal_reader = JournalReader(event_queue)
-    event_processor = EventProcessor()
+    event_processor = EventProcessor(state.assets)
     activity_tracker = ActivityTracker()
 
     journal_task = asyncio.create_task(journal_reader.watch())
@@ -137,6 +138,14 @@ async def backend(state: AppState, window: SettingsApp):
 
     update_task = asyncio.create_task(check_and_notify(window, notifications))
 
+    def refresh_assets():
+        event_processor.reconcile_vessel()
+        if connection.activity is not None:
+            connection.set_activity(build_activity(event_processor, activity_tracker))
+        state.assets_changed.emit()
+
+    asset_task = asyncio.create_task(watch_asset_updates(state.assets, refresh_assets))
+
     tasks = (
         journal_task,
         discord_task,
@@ -144,6 +153,7 @@ async def backend(state: AppState, window: SettingsApp):
         status_task,
         settings_task,
         update_task,
+        asset_task,
     )
 
     try:

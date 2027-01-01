@@ -43,7 +43,7 @@ class SRVTests(unittest.IsolatedAsyncioTestCase):
                 self.assertIn(name, rpc["large_text"])
                 self.assertEqual(
                     rpc["large_image"],
-                    f"{event_processor.ASSET_BASE_URL}/ships/{image}",
+                    self.processor.assets.active.image_url(identifier),
                 )
                 self.assertTrue((assets / image).is_file())
                 await self.send("DockSRV")
@@ -68,12 +68,12 @@ class SRVTests(unittest.IsolatedAsyncioTestCase):
         await self.send("LaunchSRV", PlayerControlled=True,
                         SRVType="unknown_srv")
         self.assertEqual(self.processor.rpc_dict()["large_image"],
-                         event_processor.DEFAULT_IMAGE)
+                         self.processor.assets.active.image_url())
         await self.send("LaunchSRV", PlayerControlled=True,
                         SRVType="mev_rhino")
         self.options.ship_icon = False
         self.assertEqual(self.processor.rpc_dict()["large_image"],
-                         event_processor.DEFAULT_IMAGE)
+                         self.processor.assets.active.image_url())
 
 
 if __name__ == "__main__":

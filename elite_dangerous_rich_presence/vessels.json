@@ -222,11 +222,15 @@
     "SRVS": {
         "testbuggy": {
             "name": "SRV",
-            "image": null
+            "image": "srv.webp"
         },
         "combat_multicrew_srv_01": {
             "name": "Scorpion",
-            "image": null
+            "image": "scorpion.webp"
+        },
+        "mev_rhino": {
+            "name": "Rhino",
+            "image": "rhino.webp"
         }
     }
 }

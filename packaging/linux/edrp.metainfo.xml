@@ -31,47 +31,87 @@
     <releases>
         <release version="1.2.0" date="2027-01-01" type="stable">
             <description>
-                <p>Improve Odyssey on-foot Rich Presence.</p>
+                <p>A feature release introducing expanded Odyssey on-foot activities and improved Rich Presence detection.</p>
+                <p>Added:</p>
                 <ul>
-                    <li>Add concourse and hangar activities with dedicated on-foot and concourse artwork.</li>
-                    <li>Track ship and suit independently and standardize activity labels.</li>
-                    <li>Prioritize hangar detection when Odyssey reports overlapping location flags.</li>
+                    <li>In Concourse and In Hangar activity states.</li>
+                    <li>Dedicated On Foot and In Concourse artwork.</li>
+                    <li>Current ship artwork for the In Hangar activity.</li>
+                    <li>Live Status.json monitoring for Odyssey activity detection.</li>
+                </ul>
+                <p>Improved:</p>
+                <ul>
+                    <li>Independent ship, suit, SRV, and taxi tracking.</li>
+                </ul>
+                <p>Fixed:</p>
+                <ul>
+                    <li>On-foot station locations incorrectly appearing as docked.</li>
+                    <li>Hangars incorrectly appearing as concourses.</li>
                 </ul>
             </description>
         </release>
         <release version="1.1.0" date="2026-12-31" type="stable">
             <description>
-                <p>Independently update vessel definitions and artwork.</p>
+                <p>A feature release introducing automatic vessel and artwork updates independently of application releases.</p>
+                <p>Added:</p>
+                <ul>
+                    <li>Automatic vessel and artwork updates at startup and every six hours.</li>
+                    <li>Incremental asset downloads with SHA-256 integrity verification.</li>
+                    <li>Persistent asset caching with offline fallback.</li>
+                    <li>Automatic recognition of newly added vessels.</li>
+                    <li>Live Rich Presence and preview refresh following asset updates.</li>
+                </ul>
+                <p>Improved:</p>
+                <ul>
+                    <li>Complete asset revisions are verified before activation.</li>
+                </ul>
             </description>
         </release>
         <release version="1.0.2" date="2026-12-31" type="stable">
             <description>
-                <p>Add SRV artwork and Rhino recognition.</p>
+                <p>A maintenance release expanding SRV artwork and introducing Rhino recognition.</p>
+                <p>Added:</p>
                 <ul>
-                    <li>Add Scarab, Scorpion, and Rhino vehicle images.</li>
-                    <li>Update the hosted artwork reference for Discord Rich Presence.</li>
+                    <li>Scarab and Scorpion SRV artwork.</li>
+                    <li>Rhino SRV recognition and artwork.</li>
+                </ul>
+                <p>Fixed:</p>
+                <ul>
+                    <li>Updated the hosted artwork reference to include the new SRV images.</li>
                 </ul>
             </description>
         </release>
         <release version="1.0.1" date="2026-12-31" type="stable">
             <description>
-                <p>Fix Rich Presence after death and respawning.</p>
+                <p>A maintenance release addressing Rich Presence issues after death and respawning.</p>
+                <p>Added:</p>
                 <ul>
-                    <li>Preserve game mode and party tracking during rebuy.</li>
-                    <li>Add Rebuy Screen and Respawning activities.</li>
+                    <li>Rebuy Screen and Respawning activity states.</li>
+                    <li>Automated Linux release workflow with package verification.</li>
+                </ul>
+                <p>Fixed:</p>
+                <ul>
+                    <li>Game mode, commander information, and party tracking disappearing after death.</li>
+                    <li>Insurance rebuy screen music incorrectly resetting the game session.</li>
+                    <li>Rich Presence settings failing to restore missing information after respawning.</li>
                 </ul>
             </description>
         </release>
         <release version="1.0.0" date="2026-12-29" type="stable">
             <description>
-                <p>Initial release of the Linux edition.</p>
+                <p>The initial release of the Linux edition of Elite Dangerous Rich Presence, based on the original application developed by VeeLume.</p>
+                <p>Added:</p>
                 <ul>
-                    <li>Native PySide6 desktop interface.</li>
-                    <li>Automatic Steam Proton journal discovery.</li>
-                    <li>Redesigned Discord Rich Presence integration.</li>
-                    <li>Live presence preview and improved ship artwork.</li>
-                    <li>Session and activity timers.</li>
-                    <li>AppImage and portable archive packaging.</li>
+                    <li>Native PySide6 desktop interface with a unified dark theme.</li>
+                    <li>Automatic Steam Proton journal discovery and manual journal selection.</li>
+                    <li>Live Discord Rich Presence preview.</li>
+                    <li>Session-based and activity-based elapsed timers.</li>
+                    <li>AppImage and portable archive packaging with SHA-256 checksums.</li>
+                </ul>
+                <p>Improved:</p>
+                <ul>
+                    <li>Redesigned Discord Rich Presence layout.</li>
+                    <li>Expanded vessel database and optimized ship artwork.</li>
                 </ul>
             </description>
         </release>

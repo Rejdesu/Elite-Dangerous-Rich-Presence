@@ -1,8 +1,8 @@
 {
     "schema_version": 1,
-    "revision": 1,
+    "revision": 2,
     "minimum_app_version": "1.1.0",
-    "content_ref": "6511d3f58dd043864b4ee11217ffc94a6a5d122c",
+    "content_ref": "39d7a00bf847b2ec3907d25bde01c24550c17b97",
     "files": {
         "assets/logo_large.png": {
             "sha256": "04ee26a7bf7176eda4d20b1c4999a214a02ad3f27218420af8fa7d21c4c56fa2",
@@ -225,8 +225,8 @@
             "size": 111448
         },
         "elite_dangerous_rich_presence/vessels.json": {
-            "sha256": "8cf7a6a617c1afc07054a615a377f656f49376706f4add63499c49f94470f8a2",
-            "size": 6447
+            "sha256": "839e41d107f972ad63a5b21af7c912ef70f0903b6a7743f6d04b68335b63935e",
+            "size": 6449
         }
     }
 }

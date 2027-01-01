@@ -29,12 +29,13 @@
     <url type="bugtracker">https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence-Linux/issues</url>
 
     <releases>
-        <release version="1.2.0" date="2027-01-01" type="development">
+        <release version="1.2.0" date="2027-01-01" type="stable">
             <description>
                 <p>Improve Odyssey on-foot Rich Presence.</p>
                 <ul>
                     <li>Add concourse and hangar activities with dedicated on-foot and concourse artwork.</li>
                     <li>Track ship and suit independently and standardize activity labels.</li>
+                    <li>Prioritize hangar detection when Odyssey reports overlapping location flags.</li>
                 </ul>
             </description>
         </release>

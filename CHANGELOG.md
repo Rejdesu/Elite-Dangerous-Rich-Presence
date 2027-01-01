@@ -4,7 +4,7 @@ All notable changes to the Linux edition of Elite Dangerous Rich Presence are do
 
 This project follows [Semantic Versioning](https://semver.org/).
 
-## [1.2.0] - Unreleased
+## [1.2.0] - 2027-01-01
 
 ### Added
 
@@ -19,6 +19,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 - Renamed Supercruise to In Supercruise.
 - Renamed On Planet to On Foot.
 - Separated ship, suit, and SRV tracking.
+- Documented the application's unofficial status and account enforcement disclaimer in the README.
 
 ### Fixed
 
@@ -127,6 +128,7 @@ Initial release of the Linux edition, based on the original Elite Dangerous Rich
 - Some vessels and equipment use fallback artwork.
 - System tray functionality depends on desktop environment support.
 
+[1.2.0]: https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence-Linux/releases/tag/v1.2.0
 [1.1.0]: https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence-Linux/releases/tag/v1.1.0
 [1.0.2]: https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence-Linux/releases/tag/v1.0.2
 [1.0.1]: https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence-Linux/releases/tag/v1.0.1

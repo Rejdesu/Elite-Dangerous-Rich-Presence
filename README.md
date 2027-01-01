@@ -261,6 +261,12 @@ Remove any sensitive information from logs before sharing them publicly please.
 - [Elite Dangerous Assets](https://github.com/Venefilyn/EDAssets) — Original project asset resource.
 - Frontier Developments — Elite Dangerous and associated artwork.
 
+## Disclaimer
+
+Elite Dangerous Rich Presence is an unofficial, third-party application and is not affiliated with, endorsed by, or supported by Frontier Developments.
+
+Use of this software is entirely at your own risk. The developer and contributors are not responsible for any actions taken by Frontier Developments against users of this application, including account restrictions, suspensions, or bans.
+
 ## License
 
 The application source code is distributed under the [MIT License](LICENSE).

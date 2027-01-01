@@ -12,7 +12,7 @@ from elite_dangerous_rich_presence.util import iso_to_unix
 
 ASSET_BASE_URL = (
     "https://raw.githubusercontent.com/"
-    "Rejdesu/Elite-Dangerous-Rich-Presence-Linux/8ef1c39968b95ecbe86f54df9375d83dc89bb732/assets"
+    "Rejdesu/Elite-Dangerous-Rich-Presence-Linux/7dd6da5f0b48a2f61aeb03e72038b9b7b7c1490e/assets"
 )
 
 DEFAULT_IMAGE = f"{ASSET_BASE_URL}/logo_large.png"

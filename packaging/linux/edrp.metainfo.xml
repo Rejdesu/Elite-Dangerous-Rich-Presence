@@ -29,6 +29,15 @@
     <url type="bugtracker">https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence-Linux/issues</url>
 
     <releases>
+        <release version="1.0.2" date="2026-12-31" type="stable">
+            <description>
+                <p>Add SRV artwork and Rhino recognition.</p>
+                <ul>
+                    <li>Add Scarab, Scorpion, and Rhino vehicle images.</li>
+                    <li>Update the hosted artwork reference for Discord Rich Presence.</li>
+                </ul>
+            </description>
+        </release>
         <release version="1.0.1" date="2026-12-31" type="stable">
             <description>
                 <p>Fix Rich Presence after death and respawning.</p>

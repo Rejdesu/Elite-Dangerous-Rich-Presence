@@ -4,6 +4,18 @@ All notable changes to the Linux edition of Elite Dangerous Rich Presence are do
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] - 2026-12-31
+
+### Added
+
+- Scarab and Scorpion SRV artwork.
+- Rhino SRV recognition and artwork.
+- Regression tests for SRV recognition and artwork selection.
+
+### Fixed
+
+- Use the artwork revision containing the new SRV images for Discord Rich Presence.
+
 ## [1.0.1] - 2026-12-31
 
 ### Fixed
@@ -74,5 +86,6 @@ Initial release of the Linux edition, based on the original Elite Dangerous Rich
 - Some vessels and equipment use fallback artwork.
 - System tray functionality depends on desktop environment support.
 
+[1.0.2]: https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence-Linux/releases/tag/v1.0.2
 [1.0.1]: https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence-Linux/releases/tag/v1.0.1
 [1.0.0]: https://github.com/Rejdesu/Elite-Dangerous-Rich-Presence-Linux/releases/tag/v1.0.0
